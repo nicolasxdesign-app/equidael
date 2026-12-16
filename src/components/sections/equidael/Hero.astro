@@ -1,0 +1,41 @@
+---
+// Hero — inset photo with the heading bottom left. Structure and motion from BYQ "Babka Hero 7" (babka-hero-7): the
+// photo sits inside the page margin with round corners and opens to the full width as the visitor scrolls (here on
+// the scroll instead of on load, as approved in the prototype). Kept: the inset photo, the heading in lines that rise
+// on load. Removed: the logo strip and the second photo. The lines rise only on a direct visit (interaction.hero
+// 'intro', CSS in equidael.css); the opening on the scroll is src/scripts/equidael.js.
+import { Picture } from 'astro:assets';
+import Button from '../../ui/Button.astro';
+import hero from '../../../assets/foto/hero-schimmel.jpg';
+import { site } from '../../../site.config';
+---
+
+<section class="hero" aria-labelledby="titel" data-hero>
+  <div class="hero-podium">
+    <div class="hero-vlak">
+      <Picture
+        src={hero}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1680, 2400]}
+        sizes="100vw"
+        class="hero-foto"
+        alt="Hoofd en hals van een schimmel tegen een blauwe lucht met wolken"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="hero-inhoud">
+        <div class="hero-kop">
+          <span class="tag laad" style="--i: 0;">Myofasciale release therapie voor paarden</span>
+          <h1 id="titel"><span class="regel"><span>Een paard bekijken</span></span> <span class="regel"><span>als <em>één geheel.</em></span></span></h1>
+        </div>
+        <div class="hero-zij laad" style="--i: 4;">
+          <p class="hero-sub">Met kennis, gevoel en aandacht voor beweging.</p>
+          <div class="hero-knoppen">
+            <Button href={site.cta.href} tone="dark" block={false}>{site.cta.label}</Button>
+            <a class="hero-link" href="#behandeling"><span class="link-motion">Wat is myofasciale release?</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

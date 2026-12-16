@@ -5,6 +5,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import '../styles/equidael.css';
 import Button from '../components/ui/Button.astro';
 import { site } from '../site.config';
 import { defaultLocale, t } from '../i18n';
@@ -14,9 +15,10 @@ const ui = t(defaultLocale);
 ---
 
 <Base title={`${ui.notFoundTitle} · ${site.name}`} description={ui.notFoundText} noindex>
+  <div class="pagina">
   <Nav />
   <main>
-    <section class="flex min-h-[80dvh] items-center bg-canvas pt-32 pb-16 sm:pt-40 sm:pb-30">
+    <section class="flex min-h-[80dvh] items-center bg-canvas pt-16 pb-16 sm:pt-24 sm:pb-30">
       <div class="w-full px-5 sm:px-16">
         <div class="mx-auto flex max-w-150 flex-col items-center gap-4 text-center" data-entrance>
           <h1 class="heading-section">
@@ -25,10 +27,11 @@ const ui = t(defaultLocale);
           <p class="text-balance text-body leading-body text-ink-muted">
             {ui.notFoundText}
           </p>
-          <Button href="/" variant="secondary" class="mt-6">{ui.notFoundButton}</Button>
+          <Button href="/" class="mt-6">{ui.notFoundButton}</Button>
         </div>
       </div>
     </section>
   </main>
   <Footer />
+  </div>
 </Base>

@@ -749,6 +749,89 @@ Moet rond zijn vóór live (blokkerend):
 - Privacyverklaring: tekst en wie ze goedkeurt (vraag 12), ook zonder tracking nodig voor het formulier.
 - Formulierverwerking gekozen en getest (vraag 15).
 
+## Bouw (16-12-2026)
+
+Gebouwd op de branch `nieuwe-site`, vanuit `werk/ontwerp/proto-mix/`. De starter was al bij (`npm run sync-starter`:
+104 bestanden gelijk, niets verouderd).
+
+### Lettertype
+
+Newsreader (koppen, met de italic als nadruk) en Instrument Sans (tekst), SIL OFL, zelf gehost via `npm run font --
+"Instrument Sans" --display "Newsreader"` (60 + 120 kB). Satoshi is weg. Geen andere klant heeft deze combinatie.
+Stem `compact` (knoppen 16px medium, labels 15px), vorm `pill`: zo stond het in het prototype.
+
+### Knoppen en beweging
+
+`src/design.ts`: knop `stagger`, link `center`, pijl `nudge`, pagina `fade`, hero `intro`, iconen `light`. De
+combinatie staat bij geen andere klant. `hero: 'intro'` omdat de hero-rise uit het prototype de binnenkomst is.
+
+`ui/Button.astro` (eigen wijziging t.o.v. de starter):
+- de lichte primaire knop vult bij hover met mos (`--color-brand`);
+- de donkere knop is canvas, met een witte vulling;
+- de focus is een lijn binnen de knop (`-outline-offset-5`) in koper (`smaak.md`).
+
+### Navigatie
+
+Navigatie uit BYQ `presence-navigation-bar-1`, door geen andere klant gebruikt. Op desktop staan het paardje en het
+woordmerk, drie links en de CTA. Onder 991 px enkel het merk en een knop "Menu"/"Sluiten" (`menu.ts`). Het paneel
+heeft grote links, de CTA over de volle breedte en WhatsApp. Bij het scrollen krijgt de balk een vlak
+(`is-gescrold`).
+
+### Pagina-opbouw
+
+Eén pagina, zoals beslist, plus `/privacy` en 404. De secties staan in `src/components/sections/equidael/`, met de
+herkomst bovenaan elk bestand:
+Hero → Intro → Behandeling (drie details) → Elk paard → Praktisch → Visie → Citaat → Over mezelf → ContactBand
+(woordmerk-masker met de duik door de Q, gem `text-mask-zoom-01` nagebouwd) → Contact (BYQ `presence-contact-1`) →
+Footer (BYQ `kelvin-footer-4`).
+
+De CSS staat in `src/styles/equidael.css`: `mix.css` op de tokens, met de resets in `@layer base`. De beweging
+staat in `src/scripts/equidael.js`, de port van `mix.js`: één rAF-lus, alles achter `.js.beweeg`, en de eindtoestand
+onder reduced motion of zonder JS. De entrances van het prototype (`data-op`) zijn `data-entrance` geworden, met
+100 ms vertraging voor het tweede blok.
+
+Het logo is uit de EPS overgetrokken naar SVG (`src/assets/logo/wordmark.svg` en `mark.svg`). De kleuren zijn uit de
+EPS gemeten en volgen `--logo-copper`/`--logo-green`. Favicons: het paardje in koper op papier (`npm run icons`). Op
+16 en 32 px is het fijn en vaag; een vereenvoudigd beeldmerk zou beter zijn (open vraag 13).
+
+De foto's gingen via `npm run photos` (metadata weg) naar `src/assets/foto/`, uit de originelen in
+`werk/backup-foto's`. Het linkvoorbeeld (`og/og-image.html`) gebruikt de hero-schimmel, het woordmerk en "Een paard
+als één geheel."
+
+### Primaire actie
+
+"Contacteer me" in de nav gaat naar `/#contact`, en daar staat het formulier. Er is nog geen `formId`: zonder een
+formId opent het formulier het mailprogramma met het bericht ingevuld (de fallback van de starter). Vexio Forms of
+een andere verwerking blijft open (vraag 15).
+
+### Afwijkingen van het prototype
+
+- Het bolletje voor de chip/eyebrow is weg: CLAUDE.md verbiedt een streepje of bolletje voor een eyebrow.
+- De demo-onderdelen van de starter zijn verwijderd (voorstel, DemoBadge, Practical, Faq …), want dit is een klant.
+- Er is nog geen onderlijn of rand op de velden. Nicolas vond die eerder niet passend, maar een veld zonder zichtbare
+  rand haalt WCAG 1.4.11 (niet-tekstcontrast ≥ 3:1) mogelijk niet. QA kijkt dit na.
+- De fout- en bedanktoestand van het formulier is nieuwe tekst, in de je-vorm. Charlotte moet die goedkeuren.
+
+### Uitzonderingen
+
+- **Je-vorm:** de site spreekt in de ik-vorm van Charlotte en zegt "je" tegen de lezer, zoals haar eigen tekst
+  (projectprofiel, "Blijft"). QA waarschuwt hiervoor; dat is bewust.
+- **Gem `text-mask-zoom-01`** staat ook op apotheek-vantieghem-van-burm en d-d-vlees. De duik door de Q van het
+  eigen woordmerk is het hart van het goedgekeurde ontwerp (akkoord 16-12-2026), dus de gem blijft. Nicolas beslist
+  of dat zo mag.
+- **CSP:** de overdracht vraagt een CSP zonder inline scripts. De starter zet zeven kleine inline scripts in de
+  build: de `<head>`-gating van de overgang en de entrances, en Astro's eigen scripts. Een CSP vraagt dus hashes of
+  `unsafe-inline`. Dit is nog niet gedaan: QA of Nicolas beslist.
+- **Privacyverklaring:** het starter-sjabloon, gedateerd 16 december 2026. Het vermeldt Cloudflare Web Analytics
+  (zonder cookies). Charlotte keurt goed (vraag 12).
+
+### QA (bouw)
+
+`npm run qa`: 0 fouten, 4 waarschuwingen, allemaal hierboven verklaard of open (je-vorm, gem, `areaServed` en `geo`
+leeg). Op een gsm weegt de pagina 0,74 MB. Links en ankers zijn OK. De screenshots op desktop en gsm zijn
+nagekeken tegen het prototype. Nog te doen in de QA-fase: `npm run contrast-media` (tekst op de hero en het
+contactbeeld) en het contrast van de velden.
+
 ## Open vragen
 
 Voor **Charlotte** (inhoud, zakelijk):

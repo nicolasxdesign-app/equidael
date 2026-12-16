@@ -1,0 +1,46 @@
+---
+// Contact band — through the Q of the wordmark into the meadow, then the contact details appear on the photo.
+// Motion from BYQ gem "Text Mask Zoom" (text-mask-zoom-01): a pinned stage (380vh), the page colour with the
+// wordmark cut out of it zooms into the hole of the Q (scrub 0.9), the photo comes through, then the band fades in
+// (src/scripts/equidael.js). Without JavaScript or with reduced motion: the photo with the band, nothing pinned.
+// Photo: the herd before the farm, "die moet als laatste achter dat woord" (Charlotte, 07-12-2026).
+import { Image, getImage } from 'astro:assets';
+import Button from '../../ui/Button.astro';
+import foto from '../../../assets/foto/kudde-hoeve.jpg';
+import wordmark from '../../../assets/logo/wordmark.svg?url';
+import { site } from '../../../site.config';
+import { whatsappHref } from '../../../lib/phone';
+
+// The same photo once more, as the view through the Q while diving (no second download: same file).
+const patrijs = await getImage({ src: foto, width: 1920, format: 'webp' });
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-titel" data-masker>
+  <div class="masker-podium">
+    <Image class="masker-foto" src={foto} widths={[800, 1280, 1920]} sizes="100vw" format="webp" alt="Een kudde paarden galoppeert door het hoge gras voor een oude hoeve, in warm avondlicht" />
+    <svg class="masker-laag" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="zwart" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"></feColorMatrix></filter>
+        <mask id="woordmasker" maskUnits="userSpaceOnUse" x="0" y="0">
+          <rect class="m-rect" fill="#fff"></rect>
+          <image class="m-woord" href={wordmark} filter="url(#zwart)" preserveAspectRatio="none"></image>
+        </mask>
+      </defs>
+      <rect class="masker-vlak" mask="url(#woordmasker)"></rect>
+    </svg>
+    <img class="masker-patrijs" src={patrijs.src} alt="" width="1920" height={Math.round((1920 * foto.height) / foto.width)} aria-hidden="true" loading="lazy" decoding="async" />
+    <div class="contact-band">
+      <div class="binnen contact-rij">
+        <h2 id="contact-titel">Graag meer <em>weten?</em></h2>
+        <div class="contact-onder">
+          <dl class="gegevens">
+            {site.email && <div><dt>E-mail</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>}
+            {site.whatsapp && <div><dt>WhatsApp</dt><dd><a href={whatsappHref(site.whatsapp)}>Stuur een bericht</a></dd></div>}
+            <div><dt>Waar</dt><dd>Equidael komt naar jou en je paard toe.</dd></div>
+          </dl>
+          <Button href="#formulier" tone="dark" block={false}>{site.cta.label}</Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

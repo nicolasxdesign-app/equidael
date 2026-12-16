@@ -1,0 +1,36 @@
+---
+// Praktisch — a bento of cards on the same sand band. Structure from BYQ "Presence Value Features 2"
+// (presence-value-features-2), with the large figure of BYQ "Avenir Bento 3" (avenir-bento-3): a deep moss card with
+// "± 90 minuten" large (it counts up, BYQ "Babka Stats 1": 1400 ms), two paper cards with a line icon, heading and
+// text. Icons: Phosphor (ui/Icon.astro) in the site's weight, instead of the prototype's own drawings.
+import Icon from '../../ui/Icon.astro';
+---
+
+<section class="beh-meer prak" aria-labelledby="prak-titel">
+  <div class="binnen">
+    <div class="sectiekop">
+      <span class="chip">Praktisch</span>
+      <h2 id="prak-titel">Equidael komt naar jou en je paard toe.</h2>
+    </div>
+    <ul class="prak-bento">
+      <li class="prak-kaart prak-groot" data-entrance style="--entrance-delay: 100ms">
+        <h3 class="prak-stat"><span class="stat-getal"><span class="stat-pm">±</span> <span data-tel="90">90</span></span> <span class="stat-eenheid">minuten</span></h3>
+        <p>Een behandeling neemt gemiddeld 90 minuten in beslag. Ik vind het belangrijk om voldoende tijd te nemen voor ieder paard. Het paard bepaalt mee het tempo van de behandeling.</p>
+      </li>
+      <li class="prak-kaart" data-entrance style="--entrance-delay: 100ms">
+        <Icon name="house-line" class="prak-ico" />
+        <div>
+          <h3>In zijn vertrouwde omgeving</h3>
+          <p>De behandeling vindt plaats in de vertrouwde omgeving van het paard.</p>
+        </div>
+      </li>
+      <li class="prak-kaart" data-entrance style="--entrance-delay: 100ms">
+        <Icon name="drop" class="prak-ico" />
+        <div>
+          <h3>Droog en schoon</h3>
+          <p>Het paard dient droog en schoon te zijn.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>

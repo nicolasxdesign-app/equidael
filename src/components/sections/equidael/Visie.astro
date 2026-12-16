@@ -1,0 +1,50 @@
+---
+// Visie — heading centred at the top, three photos in a staggered mosaic that wipe open and drift each at their own
+// speed. Structure and motion from BYQ "Nextwell Image & Gallery 1" (nextwell-image-gallery-1), without its pinned
+// heading (Nicolas, 28-11-2026: texts ran through each other). Photos in Charlotte's order (07-12-2026).
+import { Picture } from 'astro:assets';
+import vos from '../../../assets/foto/vos-gras.jpg';
+import neus from '../../../assets/foto/neus-aan-neus.jpg';
+import bruinen from '../../../assets/foto/twee-bruinen-paddock.jpg';
+
+const items = [
+  {
+    src: vos,
+    alt: 'Een vos graast in het hoge gras',
+    word: 'Begrijpen',
+    text: 'Bij Equidael geloof ik dat het welzijn van een paard begint bij het begrijpen van zijn lichaam als één geheel. Spieren, fascia, beweging en biomechanica staan niet los van elkaar, maar vormen samen een complex en bijzonder samenspel. Vanuit een brede interesse in paardengezondheid en voortdurende verdieping in verschillende disciplines, kijk ik verder dan wat op het eerste zicht waarneembaar is.',
+  },
+  {
+    src: neus,
+    alt: 'Een schimmel en een donker paard staan neus aan neus in tegenlicht',
+    word: 'Voelen',
+    text: 'Ieder paard heeft zijn eigen verhaal, zijn eigen lichaam en zijn eigen behoeften. Daarom staat een individuele en respectvolle benadering centraal.',
+  },
+  {
+    src: bruinen,
+    alt: 'Twee bruine paarden staan naast elkaar in de paddock',
+    word: 'In balans brengen',
+    text: 'Met kennis, aandacht en gevoel wil ik bijdragen aan het lichaamsbewustzijn, het bewegingscomfort en het algemene welzijn van elk paard.',
+  },
+];
+---
+
+<section class="visie" id="visie" aria-labelledby="visie-titel">
+  <div class="visie-kop">
+    <span class="chip">Visie</span>
+    <h2 id="visie-titel">Het paard als <em>één geheel.</em></h2>
+  </div>
+  <div class="binnen visie-mozaiek">
+    {
+      items.map((item, index) => (
+        <figure class={`mozaiek m${index + 1}`}>
+          <div class="mozaiek-beeld" data-wis>
+            <Picture src={item.src} formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(min-width: 900px) 40vw, 90vw" alt={item.alt} />
+            <span>{item.word}</span>
+          </div>
+          <figcaption>{item.text}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>

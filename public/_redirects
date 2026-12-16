@@ -4,3 +4,8 @@
 #
 # /oude-pagina   /#sectie   301
 # /contact.html  /#contact  301
+
+# Equidael: the old Webflow site (2021) still sits at /old-home and in its sitemap (intake 28-11-2026). Its content
+# (training, pension, bewegingsstal) is gone: send it to the new home page.
+/old-home   /   301
+/old-home/  /   301
