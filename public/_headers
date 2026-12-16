@@ -4,7 +4,8 @@ https://:project.pages.dev/*
   X-Robots-Tag: noindex
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
-# Security headers on every page. No Content-Security-Policy: Turnstile and the form need their own origins.
+# Security headers on every page. The Content-Security-Policy is a <meta> in every page (security.csp in
+# astro.config.mjs, hashes per build); frame-ancestors cannot go in a meta, so X-Frame-Options stays here.
 # HSTS starts at one day on purpose; raise it (to a year) once the live site has run a few weeks without problems.
 /*
   X-Frame-Options: DENY
