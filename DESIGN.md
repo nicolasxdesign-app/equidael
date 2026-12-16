@@ -782,7 +782,7 @@ heeft grote links, de CTA over de volle breedte en WhatsApp. Bij het scrollen kr
 Eén pagina, zoals beslist, plus `/privacy` en 404. De secties staan in `src/components/sections/equidael/`, met de
 herkomst bovenaan elk bestand:
 Hero → Intro → Behandeling (drie details) → Elk paard → Praktisch → Visie → Citaat → Over mezelf → ContactBand
-(woordmerk-masker met de duik door de Q, gem `text-mask-zoom-01` nagebouwd) → Contact (BYQ `presence-contact-1`) →
+(de koperen lijn tekent de Q van het woordmerk, de Q gaat open als lens op de wei; eigen code sinds 16-12-2026) → Contact (BYQ `presence-contact-1`) →
 Footer (BYQ `kelvin-footer-4`).
 
 De CSS staat in `src/styles/equidael.css`: `mix.css` op de tokens, met de resets in `@layer base`. De beweging
@@ -814,15 +814,21 @@ een andere verwerking blijft open (vraag 15).
 - De fout- en bedanktoestand van het formulier is nieuwe tekst, in de je-vorm. Charlotte moet die goedkeuren.
 - Sterker verloop onder de tekst op de hero en de contactband, en de hero-tag als donkere chip in plaats van wit
   (QA 16-12-2026, op vraag van Nicolas): de tekst haalde 1,5 tot 4,2:1 op de foto's. Nu alles ≥ 4,5:1 (hero laagste
-  7,2:1, band 4,8:1). De band meet `contrast-media` enkel met `--css=werk/qa/band-eind.css` (eindtoestand na de duik).
+  7,2:1, band 4,8:1). De band meet `contrast-media` enkel met `--css=werk/qa/band-eind.css` (eindtoestand: lens open).
+  Op gsm (< 600 px) begint het verloop van de band hoger en donkerder, op 320 px ook dat van de hero: daar staat de kop
+  op de lucht of de mist (QA 16-12-2026, ook gemeten op 320×700: alles ≥ 5,0:1).
+- **Contactband: de beweging is anders, het idee blijft** (16-12-2026, Nicolas: "keep the idea, change the movement").
+  De gem `text-mask-zoom-01` (vastgezet podium van 380vh, duik door de Q) stond ook op twee andere klantsites. Nu,
+  in eigen code: de koperen lijn van het concept tekent de ring en de staart van de Q, de andere letters wijken, en het
+  oog van de Q gaat open als een lens tot de hele band, met de koperen rand mee; dan komt de band met de gegevens.
+  Geen pin (Behandeling blijft de enige vastgezette sectie), de pagina is 2,8 schermen korter. Op de scroll terwijl de
+  band binnenkomt, klaar als de band bovenaan staat; daar landen ook de links naar `#contact`. Charlotte zag de duik;
+  zij ziet dit op de preview.
 
 ### Uitzonderingen
 
 - **Je-vorm:** de site spreekt in de ik-vorm van Charlotte en zegt "je" tegen de lezer, zoals haar eigen tekst
   (projectprofiel, "Blijft"). QA waarschuwt hiervoor; dat is bewust.
-- **Gem `text-mask-zoom-01`** staat ook op apotheek-vantieghem-van-burm en d-d-vlees. De duik door de Q van het
-  eigen woordmerk is het hart van het goedgekeurde ontwerp (akkoord 16-12-2026), dus de gem blijft. Nicolas beslist
-  of dat zo mag.
 - **CSP:** de overdracht vraagt een CSP zonder inline scripts. De starter zet zeven kleine inline scripts in de
   build: de `<head>`-gating van de overgang en de entrances, en Astro's eigen scripts. Een CSP vraagt dus hashes of
   `unsafe-inline`. **Ingevoerd 16-12-2026 (QA, op vraag van Nicolas):** `security.csp` in `astro.config.mjs`, een
