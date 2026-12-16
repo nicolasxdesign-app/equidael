@@ -101,7 +101,9 @@
 
   /* ---------- 1 · hero: ingezette foto zet open bij het scrollen (BYQ Babka Hero 7, hier op de scroll) ---------- */
   (function () {
-    var sec = document.querySelector("[data-hero]");
+    // data-hero-sectie, not data-hero: the starter puts data-hero="intro" on <html> (PageTransitions), and
+    // querySelector("[data-hero]") then found the whole page, so the photo opened over 15,000 px instead of the hero.
+    var sec = document.querySelector("[data-hero-sectie]");
     if (!sec) return;
     var vlak = sec.querySelector(".hero-vlak");
     var cur = 0;
