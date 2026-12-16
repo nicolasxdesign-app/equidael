@@ -13,15 +13,17 @@
   function scrollNaar(y, direct) {
     y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
     if (actieveTween) cancelAnimationFrame(actieveTween);
-    if (direct) { window.scrollTo(0, y); return; }
+    if (direct) { window.scrollTo({ top: y, behavior: "instant" }); return; }
     var start = window.scrollY, d = y - start, t0 = performance.now();
-    var duur = Math.min(1600, Math.max(700, Math.abs(d) / 3));
-    var eio = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    // korter en meteen vertrekken (Nicolas, 16-12-2026: "duurt lang"): was 0,7 tot 1,6 s met een trage start (cubic
+    // in-out), en door scroll-behavior: smooth in global.css liep elke stap nog eens zelf na: tot 3 s in de praktijk
+    var duur = Math.min(1000, Math.max(450, Math.abs(d) / 8));
+    var eio = function (t) { return 1 - Math.pow(1 - t, 4); }; // quart out: vertrekt meteen, landt zacht
     function stop() { cancelAnimationFrame(actieveTween); actieveTween = null; window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); }
     window.addEventListener("wheel", stop, { passive: true }); window.addEventListener("touchstart", stop, { passive: true });
     (function stap(nu) {
       var t = Math.min(1, (nu - t0) / duur);
-      window.scrollTo(0, start + d * eio(t));
+      window.scrollTo({ top: start + d * eio(t), behavior: "instant" }); // nooit de CSS smooth erbovenop
       if (t < 1) actieveTween = requestAnimationFrame(stap); else stop();
     })(t0);
   }
