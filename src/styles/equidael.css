@@ -188,6 +188,9 @@ a { color: inherit; }
 .gegevens dt { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
 .gegevens dd { margin: 0.25rem 0 0; font-size: 1.125rem; max-width: 17rem; }
 .gegevens dd a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.geg-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; color: var(--color-raised); text-decoration: none; }
+.geg-link .link-motion { --link-base: color-mix(in srgb, currentColor 60%, transparent); }
+.geg-link .arrow-motion { color: var(--color-copper-light); }
 .contact-rij h2 em { color: var(--color-copper-light); }
 .contact-onder > .btn-shape { justify-self: start; }
 @media (min-width: 900px) { .contact-onder { grid-template-columns: 1fr auto; } .contact-onder > .btn-shape { justify-self: end; } }
@@ -198,7 +201,7 @@ a { color: inherit; }
 .form-links { display: grid; gap: 1.5rem; align-content: space-between; }
 .form-links h2 { font-size: clamp(2.2rem, 1.3rem + 3vw, 4rem); line-height: 1.04; max-width: 14ch; }
 .form-persoon { display: flex; gap: 1.25rem; align-items: center; }
-.form-persoon img { width: 6.5rem; height: 6.5rem; object-fit: cover; object-position: 55% 40%; border-radius: var(--radius-media); flex: none; }
+.form-persoon img { width: 6.5rem; height: 6.5rem; object-fit: cover; object-position: 50% 45%; border-radius: var(--radius-media); flex: none; }
 .form-persoon p { margin: 0; }
 .form-naam { font-family: var(--font-display); font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: 1.1; margin-bottom: 0.3rem !important; }
 .form-persoon a { color: var(--color-ink); }
@@ -211,7 +214,8 @@ a { color: inherit; }
 .optioneel { color: var(--color-ink-muted); font-weight: 400; }
 .veld input, .veld textarea { font: inherit; color: var(--color-ink); background: var(--color-canvas); border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); padding: 0.75rem 0.9rem; min-height: 48px; width: 100%; }
 .veld textarea { resize: vertical; }
-.formsectie .veld input, .formsectie .veld textarea { background: var(--color-surface); border-color: transparent; border-radius: var(--radius-media); }
+/* onderlijn in ink-muted: de grens van het veld haalt zo 5,6:1 (WCAG 1.4.11, QA 16-12-2026); het vlak alleen was 1,11:1 */
+.formsectie .veld input, .formsectie .veld textarea { background: var(--color-surface); border-color: transparent transparent var(--color-ink-muted); border-radius: var(--radius-media); }
 .formsectie .veld textarea { min-height: 11rem; }
 .veld input:focus-visible, .veld textarea:focus-visible { outline: 2px solid var(--color-copper-heading); outline-offset: 0; border-color: var(--color-copper-heading); }
 .formulier-voet { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }

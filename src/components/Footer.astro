@@ -2,7 +2,7 @@
 // Footer — Equidael. Structure adapted from BYQ "Kelvin Footer 4" (kelvin-footer-4), variant 4 of the footer
 // comparison (Nicolas, 08-12-2026): the wordmark small on the left, one sentence large and italic on the right, then
 // contact with the button, the links and the social profiles in columns, and the legal line with the credit to Vexio
-// (ui.madeBy). Removed from the BYQ original: the newsletter field and the payment icons. No phone: Charlotte answers
+// (ui.madeBy); here the credit is "Website door Nicolas" to nicolas.design (Nicolas, 16-12-2026). Removed from the BYQ original: the newsletter field and the payment icons. No phone: Charlotte answers
 // by e-mail and WhatsApp (DESIGN.md). Every fact from site.config.ts. Styles: src/styles/equidael.css ("FOOTER").
 import Logo from './ui/Logo.astro';
 import Button from './ui/Button.astro';
@@ -53,7 +53,7 @@ const social = site.sameAs.map((href) => ({ href, label: /instagram/.test(href) 
       <span>© {year} {site.legalName || site.name}{site.companyNumber && ` · ${site.companyNumber}`}</span>
       <ul>
         <li><a href={pageHref('/privacy', locale)}><span class="link-motion">{ui.privacy}</span></a></li>
-        <li><a href="https://www.vexio.be"><span class="link-motion">{ui.madeBy}</span></a></li>
+        <li><a href="https://www.nicolas.design/"><span class="link-motion">Website door Nicolas</span></a></li>
       </ul>
     </div>
   </div>

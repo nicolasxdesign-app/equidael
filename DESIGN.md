@@ -840,6 +840,8 @@ leeg). Op een gsm weegt de pagina 0,74 MB. Links en ankers zijn OK. De screensho
 nagekeken tegen het prototype. Nog te doen in de QA-fase: `npm run contrast-media` (tekst op de hero en het
 contactbeeld) en het contrast van de velden.
 
+- **Footer-credit (16-12-2026):** “Website door Nicolas” naar https://www.nicolas.design/ in plaats van “Website door Vexio”, op vraag van Nicolas. `npm run qa` waarschuwt dat de Vexio-link ontbreekt: dat is bewust.
+
 ## Open vragen
 
 Voor **Charlotte** (inhoud, zakelijk):

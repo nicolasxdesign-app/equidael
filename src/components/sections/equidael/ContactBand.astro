@@ -3,9 +3,11 @@
 // Motion from BYQ gem "Text Mask Zoom" (text-mask-zoom-01): a pinned stage (380vh), the page colour with the
 // wordmark cut out of it zooms into the hole of the Q (scrub 0.9), the photo comes through, then the band fades in
 // (src/scripts/equidael.js). Without JavaScript or with reduced motion: the photo with the band, nothing pinned.
+// E-mail and WhatsApp are links with the site's underline and arrow, so they read as clickable (Nicolas, 16-12-2026).
 // Photo: the herd before the farm, "die moet als laatste achter dat woord" (Charlotte, 07-12-2026).
 import { Image, getImage } from 'astro:assets';
 import Button from '../../ui/Button.astro';
+import Icon from '../../ui/Icon.astro';
 import foto from '../../../assets/foto/kudde-hoeve.jpg';
 import wordmark from '../../../assets/logo/wordmark.svg?url';
 import { site } from '../../../site.config';
@@ -34,8 +36,8 @@ const patrijs = await getImage({ src: foto, width: 1920, format: 'webp' });
         <h2 id="contact-titel">Graag meer <em>weten?</em></h2>
         <div class="contact-onder">
           <dl class="gegevens">
-            {site.email && <div><dt>E-mail</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>}
-            {site.whatsapp && <div><dt>WhatsApp</dt><dd><a href={whatsappHref(site.whatsapp)}>Stuur een bericht</a></dd></div>}
+            {site.email && <div><dt>E-mail</dt><dd><a class="geg-link" href={`mailto:${site.email}`}><span class="link-motion">{site.email}</span><span class="arrow-motion size-4" aria-hidden="true"><Icon name="arrow-right" /><Icon name="arrow-right" /></span></a></dd></div>}
+            {site.whatsapp && <div><dt>WhatsApp</dt><dd><a class="geg-link" href={whatsappHref(site.whatsapp)}><span class="link-motion">Stuur een bericht</span><span class="arrow-motion size-4" aria-hidden="true"><Icon name="arrow-right" /><Icon name="arrow-right" /></span></a></dd></div>}
             <div><dt>Waar</dt><dd>Equidael komt naar jou en je paard toe.</dd></div>
           </dl>
           <Button href="#formulier" tone="dark" block={false}>{site.cta.label}</Button>
