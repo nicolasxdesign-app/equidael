@@ -292,7 +292,9 @@
     var NAT_W = 6776, Q = { x: 1299, y: 495, rBinnen: 415, rRing: 450, half: 35 };
     var L = null, cur = 0;
     // fases op de voortgang p (0 = de Q komt onderaan in beeld, 1 = band bovenaan)
-    var TEKEN = [0, 0.5], STAART = [0.4, 0.6], WIJK = [0.5, 0.68], OPEN = [0.55, 0.95], RAND = [0.85, 1], BAND = [0.8, 1];
+    // Ritme (Nicolas, 16-12-2026: "iets met de snelheid"): de lijn tekent sneller (eerst de helft van de scroll), zodat
+    // het opengaan meer dan de helft krijgt; voordien ging de lens van het oog naar de hele band in ~90 px scroll.
+    var TEKEN = [0, 0.3], STAART = [0.22, 0.4], WIJK = [0.3, 0.5], OPEN = [0.34, 0.94], RAND = [0.8, 1], BAND = [0.74, 1];
     var fase = function (p, f) { return c01((p - f[0]) / (f[1] - f[0])); };
 
     function layout() {
@@ -314,7 +316,15 @@
       // de lens: eerst vult het oog van de Q zich (tot de binnenstraal), dan groeit ze tot de hele band
       var o = fase(p, OPEN);
       var rBinnen = Q.rBinnen * L.k;
-      var r = o < 0.25 ? rBinnen * p1Out(o / 0.25) : rBinnen + (L.rMax - rBinnen) * sineInOut((o - 0.25) / 0.75);
+      // zonder stilstand bij het oog: het oog vult versnellend (t²), daarna loopt de straal met dezelfde snelheid door
+      // en remt pas op het einde af (cubische Hermite met beginhelling = eindhelling van het vullen, eindhelling 0).
+      // Voordien stopten beide curves bij het oog, zodat de lens daar even bleef hangen.
+      var A = 0.18, r;
+      if (o < A) { r = rBinnen * (o / A) * (o / A); }
+      else {
+        var t = (o - A) / (1 - A), d = L.rMax - rBinnen, m0 = Math.min((2 * rBinnen / A) * (1 - A), 3 * d);
+        r = rBinnen + (3 * t * t - 2 * t * t * t) * d + (t * t * t - 2 * t * t + t) * m0;
+      }
       podium.style.setProperty("--lens-r", r + "px");
       // de koperen rand groeit mee rond de lens en verdwijnt op het einde
       ring.setAttribute("r", Math.max(Q.rRing, r / L.k + Q.half));
@@ -325,9 +335,9 @@
       podium.style.setProperty("--band-zicht", band > 0.02 ? "visible" : "hidden");
     }
     function voortgang() {
-      // het midden van de Q, als deel van de schermhoogte: start op 0,9 (net in beeld), klaar als de band bovenaan staat
+      // het midden van de Q, als deel van de schermhoogte: start zodra ze onderaan binnenkomt, klaar als de band bovenaan staat
       var top = sec.getBoundingClientRect().top;
-      var eind = L.qY * L.h, start = 0.9 * vh;
+      var eind = L.qY * L.h, start = vh;
       return c01((start - (top + eind)) / Math.max(1, start - eind));
     }
     taken.push(function (dt) {
