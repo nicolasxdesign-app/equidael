@@ -7,8 +7,8 @@
 // The line is built in src/scripts/equidael.js, also without motion (then it stands complete).
 // The contact link is a secondary Button, with the same shape and hover as every other button (Nicolas,
 // 16-12-2026; it was a text link with its own arrow nudge).
-// Typography: mix of variants A and D (Nicolas, 16-12-2026). The step number is the italic of the heading font;
-// on a phone it sits in the h3, from 1100 px it is a large number in a column beside the step. The first paragraph
+// Typography: mix of variants A and D (Nicolas, 16-12-2026). Step numbers as "the line" (Nicolas, 16-12-2026): a thin
+// copper line down the left of the steps with a copper dot per step, the number small in the sans in the h3. The first paragraph
 // of a step is a lead in the heading font; the disclaimer is a copper-edged box with an icon and a label.
 // Text: docx, with Charlotte's new sentence for 02 (08-12-2026) and "fasciaal systeem" (Nicolas, 08-12-2026).
 import { Image } from 'astro:assets';
@@ -34,11 +34,13 @@ const details = [
         <h2 id="beh-titel">Wat is myofasciale <em>release?</em></h2>
         <div class="draad-stappen">
           <div class="draad-stap s1">
+            <span class="stap-punt" aria-hidden="true"></span>
             <h3><span class="nr">01</span> Fascia</h3>
             <p class="lead">Fascia is een uitgebreid netwerk van bindweefsel dat spieren en andere structuren in het lichaam omhult en met elkaar verbindt. Dit weefsel speelt een belangrijke rol in de beweeglijkheid en de samenwerking tussen verschillende lichaamsstructuren.</p>
             <p class="gedempt">Wanneer de beweeglijkheid van het weefsel verminderd is of er restricties aanwezig zijn, kan dit invloed hebben op het bewegingscomfort van het paard.</p>
           </div>
           <div class="draad-stap s2">
+            <span class="stap-punt" aria-hidden="true"></span>
             <h3><span class="nr">02</span> De behandeling</h3>
             <p class="lead">Myofasciale release is een manuele behandeltechniek waarbij met specifieke, gerichte handgrepen aandacht wordt besteed aan het fasciaal systeem.</p>
             <p class="gedempt">Door gerichte manuele technieken wordt gewerkt aan het verminderen van spanningen en bewegingsbeperkingen in het weefsel. Zo ondersteunen we de natuurlijke soepelheid en beweeglijkheid van het lichaam, met aandacht voor het comfort en het bewegingspatroon van het paard.</p>

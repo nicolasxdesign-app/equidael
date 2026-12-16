@@ -85,8 +85,14 @@ a { color: inherit; }
 .draad-stap h3 { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem); line-height: 1.1; display: flex; align-items: baseline; gap: 0.75rem; }
 .nr { font: 500 0.8125rem/1 var(--font-sans); letter-spacing: 0.12em; color: var(--color-copper-heading); }
 .draad h2 em { color: var(--color-copper-light); }
-/* het stapcijfer in de italic van het koplettertype (variant A); vanaf 1100 px groot in een eigen kolom (variant D) */
-.draad .nr { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 1.6em; letter-spacing: 0; line-height: 1; color: var(--color-copper-light); }
+/* stapcijfers als "draad" (variant D, Nicolas 16-12-2026): een fijne koperen lijn links langs de stappen, een koperen
+   punt per stap en het cijfer klein in de sans; de lijn van de foto's komt zo ook in de tekst terug */
+.draad .nr { font: 500 0.875rem/1 var(--font-sans); letter-spacing: 0.08em; color: var(--color-copper-light); }
+.draad-stap h3 { align-items: center; }
+.draad-stappen { position: relative; }
+.draad-stappen::before { content: ""; position: absolute; left: 6px; top: 0.9rem; bottom: 0.5rem; width: 1.5px; background: linear-gradient(var(--color-copper-light), rgba(224, 184, 134, 0.25)); }
+.draad-stap { padding-left: 2.25rem; }
+.stap-punt { position: absolute; left: 0; top: 0.55rem; width: 13.5px; height: 13.5px; border-radius: 50%; background: var(--color-copper-light); box-shadow: 0 0 0 5px var(--color-brand-strong); }
 .draad-stap .lead { font-family: var(--font-display); font-size: clamp(1.25rem, 1.15rem + 0.3vw, 1.4rem); line-height: 1.35; }
 .draad-stap .gedempt { color: var(--color-on-brand-muted); }
 .draad-knop { margin-top: 0.5rem; }
@@ -95,9 +101,7 @@ a { color: inherit; }
 .voorbehoud-ico { width: 1.5rem; height: 1.5rem; margin-top: 0.1rem; color: var(--color-copper-light); }
 .voorbehoud-label { margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-copper-light); }
 @media (min-width: 1100px) {
-  .draad-stap { padding-left: 6.5rem; }
-  .draad .nr { position: absolute; left: 0; top: 0; font-size: 5rem; line-height: 0.8; }
-  /* breder dan 5/7: het grote cijfer neemt een kolom, en alles moet in het vastgezette scherm passen */
+  /* breder dan 5/7: alles moet in het vastgezette scherm passen */
   .draad .draad-raster { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .draad-tekst { max-width: 40rem; gap: 1rem; }
   .draad .voorbehoud { padding: 1rem 1.25rem; }
@@ -106,7 +110,6 @@ a { color: inherit; }
 @media (min-width: 1100px) and (max-height: 820px) {
   .draad-stap .lead { font-size: 1.2rem; }
   .draad-stap { gap: 0.6rem; }
-  .draad .nr { font-size: 4.25rem; }
   .draad .voorbehoud { padding: 0.85rem 1.1rem; font-size: 0.875rem; }
   .draad-tekst { gap: 0.85rem; }
   .draad-stap .gedempt { line-height: 1.55; font-size: 0.9375rem; }
