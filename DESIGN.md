@@ -824,7 +824,12 @@ een andere verwerking blijft open (vraag 15).
   of dat zo mag.
 - **CSP:** de overdracht vraagt een CSP zonder inline scripts. De starter zet zeven kleine inline scripts in de
   build: de `<head>`-gating van de overgang en de entrances, en Astro's eigen scripts. Een CSP vraagt dus hashes of
-  `unsafe-inline`. Dit is nog niet gedaan: QA of Nicolas beslist.
+  `unsafe-inline`. **Ingevoerd 16-12-2026 (QA, op vraag van Nicolas):** `security.csp` in `astro.config.mjs`, een
+  `<meta>` met hashes per build, scripts zonder `unsafe-inline`. Uitzonderingen: `style-src-attr 'unsafe-inline'` (de
+  `style="--i: …"`-attributen), en de hashes van de twee `is:inline`-scripts en het `@view-transition`-blok met de hand;
+  `cspCheck()` stopt de build als er een ontbreekt. Wie `PageTransitions.astro`, `Base.astro` of `page`/`hero` in
+  `src/design.ts` wijzigt, zet de nieuwe hash uit de foutmelding in de config. De tools die een `<style>` in de pagina
+  zetten (`contrast-media`, `shot`, `compare`, `motion`) omzeilen de CSP met `setBypassCSP`; `qa.mjs` niet.
 - **Privacyverklaring:** het starter-sjabloon, gedateerd 16 december 2026. Het vermeldt Cloudflare Web Analytics
   (zonder cookies). Charlotte keurt goed (vraag 12).
 
