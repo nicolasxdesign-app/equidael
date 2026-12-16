@@ -1,0 +1,329 @@
+---
+// The motion proof sheet (npm run motion): every button, link and arrow motion side by side, in this site's colours
+// and fonts, to choose one for src/design.ts. Only built when tools/motion.mjs sets VEXIO_MOTION=1; in a normal
+// build it is a redirect to / (never in the sitemap or on the live site). Each row sets its own data-btn, data-link
+// or data-arrow, so Base leaves them off <html> (motion={false}).
+import Base from '../layouts/Base.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import { interaction, motions, type ButtonMotion, type LinkMotion, type ArrowMotion } from '../design';
+import { site } from '../site.config';
+import { heroMotion, heroMotions, pageMotion, pageMotions, type HeroMotion, type PageMotion } from '../lib/page-motion';
+import { iconWeight, iconWeights, type IconWeight } from '../lib/icons';
+import { buttonShape, buttonShapes, uiVoice, uiVoices, type ButtonShape, type UiVoice } from '../lib/ui-voice';
+import { readFileSync } from 'node:fs';
+
+if (process.env.VEXIO_MOTION !== '1') return Astro.redirect('/');
+
+const buttons = Object.entries(motions.button) as [ButtonMotion, string][];
+const links = Object.entries(motions.link) as [LinkMotion, string][];
+const arrows = Object.entries(motions.arrow) as [ArrowMotion, string][];
+const pages = Object.entries(pageMotions) as [PageMotion, string][];
+const heroes = Object.entries(heroMotions) as [HeroMotion, string][];
+const weights = Object.entries(iconWeights) as [IconWeight, string][];
+const voices = Object.entries(uiVoices) as [UiVoice, string][];
+const shapes = Object.entries(buttonShapes) as [ButtonShape, string][];
+// The mono voice needs a monospace of its own (npm run font -- … --mono "<family>"); without one the system's shows.
+const monoFont = readFileSync('src/styles/theme.css', 'utf8').match(/--font-mono:\s*"([^"]+)"/)?.[1];
+const sizes = ['14px', '15px', '16px', '18px'];
+// A row of a menu or price list: a large title, a small muted line, the price in the button's voice.
+const priceRow = { title: 'Lunchmenu', text: 'Voorgerecht en hoofdgerecht, of drie gangen voor €\u00A047', price: '€\u00A039' };
+const sampleIcons = ['phone', 'envelope-simple', 'map-pin', 'clock', 'arrow-right', 'check', 'wrench', 'leaf'];
+const chosen = 'rounded-full bg-ink px-3 py-1 text-body-sm leading-body-sm font-bold text-canvas';
+// A card that is itself the link (.motion-host), its button a span with the parts of ui/Button.astro by hand: the
+// button moves when the card is hovered or focused with the keyboard. The letters are for stagger.
+const card = 'motion-host flex w-64 flex-col gap-3 rounded-cards bg-surface p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+const cardLabel = 'Lees meer';
+let position = 0;
+const cardWords = cardLabel.split(' ').map((word) => [...word].map((letter) => ({ letter, i: position++ })));
+---
+
+<Base title={`Beweging · ${site.name}`} description="Proefblad van de hover-bewegingen voor knoppen, links en pijlen." noindex motion={false} demoBadge={false}>
+  <div class="wrap flex flex-col gap-16 py-16">
+    <header class="flex max-w-[48rem] flex-col gap-3" data-entrance>
+      <h1 class="heading-section">Beweging van knoppen en links</h1>
+      <p class="text-body-lg leading-lead text-ink-muted">
+        Beweeg over elke knop en link, of ga er met Tab naartoe. Nu gekozen in <code>src/design.ts</code>:
+        <strong class="text-ink">{interaction.button}</strong>, <strong class="text-ink">{interaction.link}</strong>,
+        <strong class="text-ink">{interaction.arrow}</strong>, knoppen en labels <strong class="text-ink">{uiVoice()}</strong>,
+        knopvorm <strong class="text-ink">{buttonShape()}</strong>, tussen pagina's <strong class="text-ink">{pageMotion()}</strong>, eerste scherm <strong class="text-ink">{heroMotion()}</strong>.
+      </p>
+    </header>
+
+    <section class="flex flex-col gap-6" aria-labelledby="knoppen">
+      <h2 id="knoppen" class="text-heading leading-heading font-bold">Knoppen</h2>
+      {
+        buttons.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-btn={name} data-row={`knop-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === interaction.button && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <Button href="#knoppen" motion={name} block={false}>Bespreek uw website</Button>
+              <Button href="#knoppen" motion={name} variant="secondary" block={false}>Bekijk het werk</Button>
+              <div class="flex flex-wrap items-center gap-4 rounded-cards bg-ink p-4">
+                <Button href="#knoppen" motion={name} block={false}>Bel ons</Button>
+                <Button href="#knoppen" motion={name} variant="secondary" tone="dark" block={false}>Meer weten</Button>
+              </div>
+              <a href="#knoppen" class:list={[card, 'items-start']}>
+                <span class="text-heading-sm leading-heading-sm font-bold">Een kaart</span>
+                <span class="text-body leading-body text-ink-muted">De hele kaart is de link.</span>
+                <span
+                  class="btn-motion inline-flex min-h-12 items-center justify-center gap-2 rounded-small border border-ink/20 px-6 text-center text-body-lg leading-body-lg font-bold text-ink"
+                  style="--btn-fill: var(--color-ink); --btn-fg-hover: var(--color-canvas); --btn-border: 1px; --btn-line: var(--color-ink)"
+                >
+                  <span class="btn-motion-label">
+                    <span>{cardLabel}</span>
+                    <span aria-hidden="true">{cardLabel}</span>
+                    <span class="btn-motion-chars" aria-hidden="true">
+                      {cardWords.map((word, index) => (
+                        <Fragment>
+                          {index > 0 && ' '}
+                          <span>
+                            {word.map(({ letter, i }) => (
+                              <span style={`--i: ${i}`}>{letter}</span>
+                            ))}
+                          </span>
+                        </Fragment>
+                      ))}
+                    </span>
+                  </span>
+                  <svg class="btn-motion-outline" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="100" /></svg>
+                  <span class="btn-motion-arrow" aria-hidden="true">
+                    <Icon name="arrow-right" class="size-full" />
+                  </span>
+                </span>
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="links">
+      <h2 id="links" class="text-heading leading-heading font-bold">Tekstlinks</h2>
+      {
+        links.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-link={name} data-row={`link-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === interaction.link && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex flex-col gap-3">
+              <p class="max-w-prose text-body-lg leading-lead">
+                Wij leggen tuinen aan in de streek. Bekijk <a href="#links" class="font-bold"><span class="link-motion">onze realisaties van dit jaar</span></a> of
+                lees <a href="#links"><span class="link-motion">hoe een project verloopt</span></a>.
+              </p>
+              <p class="flex flex-wrap gap-6 text-body leading-body">
+                <a href="#links"><span class="link-motion">056{' '}12{' '}34{' '}56</span></a>
+                <a href="#links"><span class="link-motion">info@voorbeeld.be</span></a>
+                <a href="#links"><span class="link-motion">Privacyverklaring</span></a>
+              </p>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="pijlen">
+      <h2 id="pijlen" class="text-heading leading-heading font-bold">Pijlen</h2>
+      {
+        arrows.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-arrow={name} data-link={interaction.link} data-row={`pijl-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === interaction.arrow && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex flex-wrap items-center gap-8">
+              <a href="#pijlen" class="inline-flex min-h-11 items-center gap-2 text-body-lg leading-body-lg font-bold">
+                <span class="link-motion">Bekijk het project</span>
+                <span class="arrow-motion size-5" aria-hidden="true">
+                  <Icon name="arrow-right" />
+                  <Icon name="arrow-right" />
+                </span>
+              </a>
+              <a href="#pijlen" class={card}>
+                <span class="text-heading-sm leading-heading-sm font-bold">Een kaart</span>
+                <span class="flex items-center justify-between text-body leading-body">
+                  Meer over deze dienst
+                  <span class="arrow-motion size-5" aria-hidden="true">
+                    <Icon name="arrow-right" />
+                    <Icon name="arrow-right" />
+                  </span>
+                </span>
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="stem">
+      <h2 id="stem" class="text-heading leading-heading font-bold">Knoppen en labels</h2>
+      <p class="max-w-prose text-body leading-body text-ink-muted">
+        De letter van knoppen, navlinks en kleine koppen: <code>ui</code> in <code>src/design.ts</code> (CLAUDE.md,
+        “Knoppen en labels”). Fijnregelen in <code>theme.css</code> met <code>--ui-button-size</code>,
+        <code>--ui-button-tracking</code> en de andere uit <code>global.css</code>.{' '}
+        {monoFont ? <Fragment>Monospace: <strong class="text-ink">{monoFont}</strong>.</Fragment> : <Fragment>Nog geen monospace geïnstalleerd: <code>mono</code> toont die van het systeem (<code>npm run font -- … --mono "JetBrains Mono"</code>).</Fragment>}
+      </p>
+      {
+        voices.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-ui={name} data-btn={interaction.button} data-link={interaction.link} data-arrow={interaction.arrow} data-row={`stem-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === uiVoice() && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex flex-col gap-6">
+              <div class="flex flex-wrap items-center gap-4">
+                <Button href="#stem" block={false}>Bespreek uw website</Button>
+                <Button href="#stem" variant="secondary" block={false}>Bekijk het werk</Button>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-cards bg-surface px-5 py-3">
+                <span class="mr-auto text-body-lg leading-body-lg font-bold">{site.shortName || site.name}</span>
+                <a href="#stem" class="ui-label" aria-current="page">Diensten</a>
+                <a href="#stem" class="ui-label">Realisaties</a>
+                <a href="#stem" class="ui-label">Contact</a>
+                <a href="#stem" class="ui-button inline-flex h-12 items-center rounded-(--ui-radius) bg-accent px-5 text-on-accent">Offerte</a>
+              </div>
+              <div class="grid items-baseline gap-x-8 gap-y-2 border-y border-ink/12 py-6 sm:grid-cols-[1fr_minmax(0,20rem)_auto]">
+                <p class="text-heading leading-heading font-medium">{priceRow.title}</p>
+                <p class="text-body-sm leading-body-sm text-ink-muted">{priceRow.text}</p>
+                <p class="ui-button text-heading-sm! font-bold tabular-nums">{priceRow.price}</p>
+              </div>
+              <p class="flex flex-wrap gap-x-10 gap-y-2">
+                <span class="flex flex-col gap-1"><span class="ui-label text-ink-muted">Openingsuren</span><span class="text-body leading-body">ma tot vr, 8 tot 18 uur</span></span>
+                <span class="flex flex-col gap-1"><span class="ui-label text-ink-muted">Adres</span><span class="text-body leading-body">Kerkstraat 1, Kortrijk</span></span>
+              </p>
+            </div>
+          </div>
+        ))
+      }
+      <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-btn={interaction.button} data-arrow={interaction.arrow} data-row="stem-maten">
+        <div class="flex flex-col items-start gap-2">
+          <p class="text-heading-sm leading-heading-sm font-bold">maten</p>
+          <p class="text-body-sm leading-body-sm text-ink-muted">de gekozen stem op 14, 15, 16 en 18 px (<code>--ui-button-size</code>)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          {sizes.map((size) => (
+            <div class="flex flex-col items-start gap-2" style={`--ui-button-size: ${size}`}>
+              <Button href="#stem" block={false}>Bespreek uw website</Button>
+              <span class="text-body-sm leading-body-sm text-ink-muted">{size}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="vormen">
+      <h2 id="vormen" class="text-heading leading-heading font-bold">Knopvormen</h2>
+      <p class="max-w-prose text-body leading-body text-ink-muted">
+        <code>shape</code> in <code>src/design.ts</code>, met de gekozen hover en pijl van de site. Bij <code>pill-icon</code>{' '}
+        en <code>split</code> staat het icoon (standaard een pijl) in een eigen vak.
+      </p>
+      {
+        shapes.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-btn-shape={name} data-btn={interaction.button} data-link={interaction.link} data-arrow={interaction.arrow} data-row={`vorm-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === buttonShape() && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <Button href="#vormen" shape={name} block={false}>Bespreek uw website</Button>
+              <Button href="#vormen" shape={name} variant="secondary" block={false}>Bekijk het werk</Button>
+              <Button href="#vormen" shape={name} variant="secondary" icon="phone" block={false}>Bel ons</Button>
+              <div class="flex flex-wrap items-center gap-4 rounded-cards bg-ink p-4">
+                <Button href="#vormen" shape={name} block={false}>Offerte</Button>
+                <Button href="#vormen" shape={name} variant="secondary" tone="dark" block={false}>Meer weten</Button>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="overgangen">
+      <h2 id="overgangen" class="text-heading leading-heading font-bold">Tussen pagina's</h2>
+      <p class="max-w-prose text-body leading-body text-ink-muted">
+        Klik: deze pagina gaat weg en komt terug met die overgang (CLAUDE.md, “Paginaovergangen”). Op een gsm of met
+        reduced motion zonder animatie.
+      </p>
+      {
+        pages.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-row={`pagina-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === pageMotion() && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex items-center">
+              <a
+                href={`/beweging?overgang=${name}#overgangen`}
+                data-page-motion={name}
+                class="inline-flex min-h-12 items-center rounded-small border border-ink/20 px-5 text-body-lg leading-body-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                Probeer {name}
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="iconen">
+      <h2 id="iconen" class="text-heading leading-heading font-bold">Iconen</h2>
+      <p class="max-w-prose text-body leading-body text-ink-muted">
+        Eén set per site (Phosphor), in één gewicht: <code>icons</code> in <code>src/design.ts</code> (CLAUDE.md, “Iconen”).
+      </p>
+      {
+        weights.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-row={`icoon-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === iconWeight() && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex flex-wrap items-center gap-6">
+              {sampleIcons.map((icon) => (
+                <Icon name={icon} weight={name} class="size-7" />
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="eerste-scherm">
+      <h2 id="eerste-scherm" class="text-heading leading-heading font-bold">Eerste scherm</h2>
+      <p class="max-w-prose text-body leading-body text-ink-muted">
+        Laadt deze pagina opnieuw, rechtstreeks (zoals via Google of een link in een mail), en let op de kop bovenaan.
+        Na een klik op “Probeer …” hierboven staat het eerste scherm bij beide meteen stil.
+      </p>
+      {
+        heroes.map(([name, what]) => (
+          <div class="grid gap-4 border-t border-ink/12 pt-6 md:grid-cols-[14rem_1fr]" data-row={`eerste-scherm-${name}`}>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-heading-sm leading-heading-sm font-bold">{name}</p>
+              <p class="text-body-sm leading-body-sm text-ink-muted">{what}</p>
+              {name === heroMotion() && <span class={chosen}>gekozen</span>}
+            </div>
+            <div class="flex items-center">
+              <a
+                href={`/beweging?hero=${name}`}
+                data-no-transition
+                class="inline-flex min-h-12 items-center rounded-small border border-ink/20 px-5 text-body-lg leading-body-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                Laad opnieuw met {name}
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+  </div>
+</Base>

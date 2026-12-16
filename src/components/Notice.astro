@@ -1,0 +1,80 @@
+---
+// Notice — the business's current announcements (holiday closure, on-call service). Renders nothing when there are
+// none. Not from BYQ: a plain text block. The date window is checked twice: at build time for the initial state, and
+// in the browser so a notice appears and disappears on the right day without a rebuild.
+//
+// From src/content/mededelingen (one Markdown file per notice), or, on a site in the Vexio-portaal, from
+// src/content/portaal/mededelingen.json, which the client changes in the portal (CLAUDE.md, "Vexio-portaal"). Format:
+// { "mededelingen": [{ "van": "2026-12-24", "tot": "2026-12-24", "tekst": "…", "linkTekst": "", "link": "" }] }.
+import { getCollection, render } from 'astro:content';
+import { veld } from '../lib/portaal';
+
+type Portaal = { mededelingen: { van: string; tot: string; tekst: string; linkTekst?: string; link?: string }[] };
+const PAD = 'src/content/portaal/mededelingen.json';
+const uitPortaal = Object.values(import.meta.glob<Portaal>('../content/portaal/mededelingen.json', { eager: true, import: 'default' }))[0];
+
+const today = new Date().toISOString().slice(0, 10);
+const day = (date: Date) => date.toISOString().slice(0, 10);
+
+type Item = { id: string; van: string; tot: string; Content?: any; tekst?: string; linkTekst?: string; link?: string; i?: number };
+const items: Item[] = uitPortaal
+  ? uitPortaal.mededelingen
+      .map((notice, i) => ({ ...notice, i, id: String(i) }))
+      .filter((notice) => notice.tot >= today)
+      .sort((a, b) => a.van.localeCompare(b.van))
+  : await Promise.all(
+      (await getCollection('mededelingen'))
+        .filter((notice) => day(notice.data.tot) >= today)
+        .sort((a, b) => a.data.van.getTime() - b.data.van.getTime())
+        .map(async (notice) => ({
+          id: notice.id,
+          van: day(notice.data.van),
+          tot: day(notice.data.tot),
+          Content: (await render(notice)).Content,
+        })),
+    );
+const M = `${PAD}#mededelingen.`;
+import { localeFromPath, t } from '../i18n';
+const ui = t(localeFromPath(Astro.url.pathname));
+---
+
+{
+  items.length > 0 && (
+    <div class="flex w-full max-w-170 flex-col gap-2" data-notices>
+      {items.map(({ id, van, tot, Content, tekst, link, linkTekst, i }) => (
+        <div
+          class="rounded-small border border-ink/12 bg-surface px-4 py-3 text-body-sm leading-body-sm text-ink [&_a]:underline [&_a]:underline-offset-4 [&_p]:inline"
+          role="note"
+          data-van={van}
+          data-tot={tot}
+          hidden={!(van <= today && today <= tot)}
+          data-notice={id}
+          {...(i !== undefined ? veld(`${M}${i}`, 'Mededeling', true) : {})}
+        >
+          <strong class="font-bold">{ui.notice}: </strong>
+          {Content ? (
+            <Content />
+          ) : (
+            <>
+              <span {...veld(`${M}${i}.tekst`, 'Tekst van de mededeling')}>{tekst}</span>
+              {link && linkTekst && (
+                <>
+                  {' '}
+                  <a href={link} {...veld(`${M}${i}.linkTekst`, 'Link in de mededeling')}>{linkTekst}</a>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<script>
+  const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in the visitor's time zone
+  document.querySelectorAll<HTMLElement>('[data-notice]').forEach((notice) => {
+    const { van = '', tot = '' } = notice.dataset;
+    notice.hidden = !(van <= today && today <= tot);
+  });
+</script>

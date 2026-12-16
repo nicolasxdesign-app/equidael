@@ -1,0 +1,209 @@
+---
+// PortaalBewerk: makes the texts with data-veld clickable when the site is shown in the Vexio-portaal (live or as the
+// preview of a change; see src/lib/portaal.ts). Only in a frame, and only when the portal adds ?bewerk=1 (that stays
+// while the client clicks to another page, until the tab closes). Base.astro includes it when portaal.json exists.
+//
+// The core of the script is copied verbatim from the portal (vexio-portaal: worker/preview/bewerk.ts, version 2 of the
+// messages). Change it there and copy it here with `npm run kern -- <this file>` in the portal; npm run qa warns when
+// the copy is out of date. What this site adds: stuur() and vanPortaal(). Messages only go to the addresses in
+// portaalOrigins and are only accepted from the window above, on one of those addresses.
+import { portaalOrigins } from '../lib/portaal';
+---
+
+<script is:inline define:vars={{ origins: portaalOrigins }}>
+  (() => {
+    const ouder = window.parent;
+    if (ouder === window) return;
+    const SLEUTEL = 'vexio-portaal-bewerk';
+    if (new URLSearchParams(location.search).get('bewerk') === '1') sessionStorage.setItem(SLEUTEL, '1');
+    if (sessionStorage.getItem(SLEUTEL) !== '1') return;
+    // Het adres van het portaal is niet te lezen vanuit de iframe; een bericht met een ander doeladres komt nooit aan,
+    // dus het gaat naar elk toegelaten adres en enkel het echte portaal ontvangt het.
+    const stuur = (m) => origins.forEach((o) => ouder.postMessage(Object.assign({ bron: 'vexio-preview' }, m), o));
+    const vanPortaal = (e) => origins.includes(e.origin) && e.source === ouder;
+    // ---- kern uit vexio-portaal/worker/preview/bewerk.ts ----
+    let hover = null, actief = null, origineel = '', origineelRuw = '', bezig = false;
+    const doel = (t) => (t instanceof Element ? t.closest('[data-veld]') : null);
+    const groep = (el) => el.hasAttribute('data-groep');
+    const tekstVan = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+    document.documentElement.classList.add('vx-bewerk');
+
+    // Stijlen via een stylesheet uit JavaScript: werkt ook onder een strenge CSP (geen inline <style> nodig).
+    function stijl(waar, css) {
+      try { const s = new CSSStyleSheet(); s.replaceSync(css); waar.adoptedStyleSheets = [...waar.adoptedStyleSheets, s]; }
+      catch { const s = document.createElement('style'); s.textContent = css; (waar.head || waar).appendChild(s); }
+    }
+    stijl(document,
+      'html.vx-bewerk [data-veld] { cursor: pointer; }' +
+      '.vx-nieuw { outline: 2px solid #C084FC; outline-offset: 4px; border-radius: 4px; background-color: rgb(243 221 252 / 0.35); }' +
+      '.vx-hover { outline: 2px dashed #C084FC !important; outline-offset: 4px; border-radius: 4px; }' +
+      '.vx-actief { outline: 2px solid #86198F !important; outline-offset: 4px; border-radius: 4px; box-shadow: 0 0 0 9999px rgb(10 10 10 / 0.08); position: relative; z-index: 2; }' +
+      '.vx-actief:not([data-groep]) { cursor: text; background-color: rgb(253 244 255 / 0.18); }');
+
+    // De knopjes naast de gekozen tekst, in een eigen schaduw-DOM zodat de stijl van de site er niet aan raakt.
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;top:0;left:0;z-index:2147483647;display:none';
+    const wortel = host.attachShadow({ mode: 'closed' });
+    stijl(wortel,
+      ':host { all: initial; }' +
+      '.b { display: flex; align-items: center; gap: 2px; padding: 4px; background: #0a0a0a; border-radius: 10px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.22); font: 500 13px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; white-space: nowrap; }' +
+      '.l { color: #d4d4d4; padding: 0 8px; }' +
+      'button { all: unset; cursor: pointer; color: #fff; padding: 8px 10px; border-radius: 7px; }' +
+      'button:hover { background: #262626; }' +
+      'button.ok { background: #f3ddfc; color: #4a044e; }' +
+      'button.ok:hover { background: #ead0f7; }' +
+      'button[disabled] { opacity: 0.45; cursor: default; }' +
+      'button:focus-visible { outline: 2px solid #f3ddfc; outline-offset: 1px; }' +
+      '[hidden] { display: none; }');
+    const balk = document.createElement('div');
+    balk.className = 'b';
+    balk.setAttribute('role', 'toolbar');
+    const knop = (d, tekst, klas, naam) => {
+      const k = document.createElement('button');
+      k.type = 'button'; k.dataset.d = d; k.textContent = tekst;
+      if (klas) k.className = klas;
+      if (naam) k.setAttribute('aria-label', naam);
+      balk.appendChild(k);
+      return k;
+    };
+    const uitleg = document.createElement('span');
+    uitleg.className = 'l';
+    uitleg.textContent = 'Schrijf in het gesprek wat er moet veranderen';
+    balk.appendChild(uitleg);
+    const kBewaar = knop('bewaar', 'Bewaar', 'ok');
+    const kVraag = knop('vraag', 'Vraag in het gesprek');
+    knop('weg', '×', '', 'Annuleer');
+    wortel.appendChild(balk);
+    document.documentElement.appendChild(host);
+
+    function plaats() {
+      if (!actief) { host.style.display = 'none'; return; }
+      host.style.display = 'block';
+      const r = actief.getBoundingClientRect(), b = balk.getBoundingClientRect();
+      let top = r.bottom + 10;
+      if (top + b.height > innerHeight - 8 && r.top - b.height - 10 > 8) top = r.top - b.height - 10;
+      const links = Math.max(8, Math.min(r.left, innerWidth - b.width - 8));
+      host.style.top = top + 'px';
+      host.style.left = links + 'px';
+    }
+    function knoppen() {
+      if (!actief) return;
+      const g = groep(actief);
+      uitleg.hidden = !g; kBewaar.hidden = g; kVraag.hidden = g;
+      kBewaar.textContent = bezig ? 'Bewaren…' : 'Bewaar';
+      kBewaar.disabled = bezig || tekstVan(actief) === origineel;
+    }
+    addEventListener('scroll', plaats, { passive: true, capture: true });
+    addEventListener('resize', plaats);
+
+    function zetHover(el) {
+      if (hover === el) return;
+      if (hover) hover.classList.remove('vx-hover');
+      hover = el && el !== actief ? el : null;
+      if (hover) hover.classList.add('vx-hover');
+    }
+    function stop(herstel) {
+      if (!actief) return;
+      if (herstel && !groep(actief)) actief.textContent = origineelRuw;
+      if (!groep(actief)) { const s = getSelection(); if (s) s.removeAllRanges(); }
+      actief.removeAttribute('contenteditable');
+      actief.classList.remove('vx-actief');
+      actief = null;
+      bezig = false;
+      plaats();
+    }
+    function kies(el) {
+      stop(true);
+      zetHover(null);
+      actief = el;
+      origineelRuw = el.textContent;
+      origineel = tekstVan(el);
+      el.classList.add('vx-actief');
+      if (!groep(el)) {
+        try { el.contentEditable = 'plaintext-only'; } catch { el.contentEditable = 'true'; }
+        el.focus();
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+      }
+      knoppen();
+      plaats();
+      stuur({ soort: 'selectie', veld: el.dataset.veld, label: el.dataset.label, groep: groep(el), tekst: groep(el) ? '' : origineel });
+    }
+    function bewaar() {
+      if (!actief || groep(actief) || bezig) return;
+      const tekst = tekstVan(actief);
+      if (tekst === origineel) { stop(true); stuur({ soort: 'weg' }); return; }
+      stuur({ soort: 'bewaar', veld: actief.dataset.veld, label: actief.dataset.label, origineel, tekst });
+    }
+
+    balk.addEventListener('mousedown', (e) => e.preventDefault());
+    balk.addEventListener('click', (e) => {
+      const k = e.target instanceof Element ? e.target.closest('button') : null;
+      if (!k || k.disabled || !actief) return;
+      if (k.dataset.d === 'bewaar') bewaar();
+      else if (k.dataset.d === 'vraag') { const v = { veld: actief.dataset.veld, label: actief.dataset.label }; stop(true); stuur(Object.assign({ soort: 'vraag' }, v)); }
+      else { stop(true); stuur({ soort: 'weg' }); }
+    });
+
+    document.addEventListener('mouseover', (e) => zetHover(e.target === host ? null : doel(e.target)));
+    document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) zetHover(null); });
+    document.addEventListener('click', (e) => {
+      if (e.target === host) return;
+      const el = doel(e.target);
+      if (actief && el === actief && !groep(el)) return;
+      e.preventDefault();
+      if (!el) { if (actief) { stop(true); stuur({ soort: 'weg' }); } return; }
+      kies(el);
+    }, true);
+    document.addEventListener('input', () => {
+      if (!actief) return;
+      knoppen();
+      plaats();
+      stuur({ soort: 'invoer', tekst: tekstVan(actief) });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!actief) return;
+      if (e.key === 'Escape') { e.preventDefault(); stop(true); stuur({ soort: 'weg' }); }
+      else if (e.key === 'Enter' && !groep(actief)) { e.preventDefault(); bewaar(); }
+    });
+    document.addEventListener('paste', (e) => {
+      if (!actief || groep(actief)) return;
+      e.preventDefault();
+      const t = ((e.clipboardData && e.clipboardData.getData('text/plain')) || '').replace(/\s+/g, ' ');
+      document.execCommand('insertText', false, t);
+    });
+
+    // Markeer wat in de aanpassingen verandert. Een veld zonder eigen tekst op de pagina (een heel nieuw item, een
+    // uur in een rij) markeert het dichtste blok erboven.
+    function toon(velden, zet) {
+      document.querySelectorAll('.vx-nieuw').forEach((el) => el.classList.remove('vx-nieuw'));
+      const alle = Array.from(document.querySelectorAll('[data-veld]'));
+      for (const w of Array.isArray(velden) ? velden : []) {
+        if (!w || typeof w.veld !== 'string') continue;
+        let raak = alle.filter((el) => el.dataset.veld === w.veld || el.dataset.veld.startsWith(w.veld + '.'));
+        if (!raak.length) {
+          const boven = alle.filter((el) => w.veld.startsWith(el.dataset.veld + '.'));
+          boven.sort((a, b) => b.dataset.veld.length - a.dataset.veld.length);
+          raak = boven.slice(0, 1);
+        }
+        for (const el of raak) {
+          if (zet && typeof w.tekst === 'string' && el.dataset.veld === w.veld && !groep(el) && el !== actief) el.textContent = w.tekst;
+          el.classList.add('vx-nieuw');
+        }
+      }
+    }
+
+    addEventListener('message', (e) => {
+      if (!vanPortaal(e) || !e.data) return;
+      const m = e.data;
+      if (m.soort === 'annuleer') stop(true);
+      else if (m.soort === 'bezig') { bezig = !!m.aan; knoppen(); }
+      else if (m.soort === 'toon') toon(m.velden, !!m.zet);
+    });
+    stuur({ soort: 'klaar', versie: 2 });
+    // ---- einde kern ----
+  })();
+</script>

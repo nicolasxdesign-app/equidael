@@ -1,0 +1,21 @@
+---
+// Logo — the client's logo, inlined from src/assets/logo/<file>.svg so its black parts can follow the text colour
+// (fill="currentColor") and a second colour can come from a CSS variable (fill="var(--logo-accent, #hex)"; set
+// --logo-accent in theme.css when the fallback is not right). A bitmap logo is vectorized first, never an <img> of a
+// PNG. Without the file the slot shows instead (e.g. the name in text), so a fresh copy works without a logo.
+// Several files can live side by side: 'logo' (the default), 'mark' (the symbol), 'wordmark'.
+interface Props {
+  /** File name in src/assets/logo/, without .svg. */
+  file?: string;
+  class?: string;
+  /** Accessible name. Leave empty inside a link or next to text that already names the business. */
+  label?: string;
+}
+
+const { file = 'logo', class: className = '', label = '' } = Astro.props;
+const files = import.meta.glob<string>('../../assets/logo/*.svg', { query: '?raw', import: 'default', eager: true });
+const raw = files[`../../assets/logo/${file}.svg`];
+const svg = raw?.replace('<svg', `<svg class="${className}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}`);
+---
+
+{svg ? <Fragment set:html={svg} /> : <slot />}

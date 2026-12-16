@@ -1,0 +1,92 @@
+---
+// Practical — four short info cards (reachability, appointments, payment, finding us). Structure adapted from
+// BYQ "Contact Info Grid" (for-human-contact-1): heading block, then a 4-column grid of cards (2 on tablet,
+// 1 on mobile). Removed: its custom icons and the centered alignment (left, like the other sections).
+//
+// Demo pattern (see CLAUDE.md, "Demo / cold mail"): `text` is only what is certain — from their current site or
+// site.config.ts. What the business still has to tell us goes in `todo`: a description of what will go there,
+// never an invented fact. In demo mode a card with a `todo` gets a dashed border and the todo in italics.
+// index.astro renders this section only in demo mode until every `todo` is replaced by real text.
+import ExampleLabel from '../ExampleLabel.astro';
+import { site } from '../../site.config';
+
+interface Card {
+  title: string;
+  text: string;
+  todo?: string;
+}
+
+interface Props {
+  /** This page's own cards; without it the general cards below. */
+  cards?: Card[];
+  heading?: string;
+  /** The sentence under the heading. */
+  intro?: string;
+}
+
+const defaultCards: Card[] = [
+  {
+    title: 'Bereikbaarheid',
+    text: `Bel ${site.phone.label}${site.email ? ` of mail naar ${site.email}` : ''}.`,
+    todo: 'Hier komen de momenten waarop u ons het best bereikt, en wanneer u antwoord krijgt op een mail.',
+  },
+  {
+    title: 'Een afspraak maken',
+    text: '',
+    todo: 'Hier komt hoe u een afspraak maakt: telefonisch, online of gewoon langskomen.',
+  },
+  {
+    title: 'Betalen',
+    text: '',
+    todo: 'Hier komen de betaalmogelijkheden, zoals Bancontact, Payconiq of overschrijving.',
+  },
+  {
+    title: 'Hoe u ons vindt',
+    text: `${site.address.street}, ${site.address.postalCode} ${site.address.city}.`,
+    todo: 'Hier komt waar u kunt parkeren en hoe u er met de fiets of het openbaar vervoer komt.',
+  },
+];
+
+const { cards = defaultCards, heading = 'Goed om te weten', intro = 'Wat u het vaakst nodig heeft, op één plek.' } = Astro.props;
+---
+
+<section id="praktisch" class="bg-surface py-16 sm:py-30">
+  <div class="px-5 sm:px-16">
+    <div class="mx-auto max-w-(--page-max-width)">
+      <div class="mb-12 flex max-w-170 flex-col gap-4 sm:mb-16" data-entrance>
+        <ExampleLabel />
+        <h2 class="heading-section">
+          {heading}
+        </h2>
+        {intro && <p class="text-body leading-body text-ink-muted">{intro}</p>}
+      </div>
+
+      <ul class="grid gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-4">
+        {
+          cards.map((card) => (
+            <li
+              class:list={[
+                'flex flex-col gap-3 rounded-cards bg-canvas p-6',
+                site.demo && card.todo && 'border border-dashed border-ink/30',
+              ]}
+              style="--entrance-delay: 100ms"
+              data-entrance
+            >
+              <h3 class="text-heading-sm leading-heading-sm font-heading">{card.title}</h3>
+              {/* overflow-wrap: anywhere lets a long e-mail address wrap instead of widening the page (a 30-character
+                  address made the home page and the fixed nav 333 px wide on a 320 px phone, and ran out of its card
+                  in four columns). An address breaks before the @ first (<wbr>, so copying it stays intact; on one
+                  line, so Astro adds no space). */}
+              {card.text && (
+                <p class="text-body leading-body [overflow-wrap:anywhere]">
+                  {card.text.split('@').map((part, index) => (index ? <Fragment><wbr />@{part}</Fragment> : part))}
+                </p>
+              )}
+              {site.demo && card.todo && <p class="text-body leading-body text-ink-muted italic">{card.todo}</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

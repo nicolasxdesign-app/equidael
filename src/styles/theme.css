@@ -1,0 +1,100 @@
+/* The client's design tokens — the ONLY file that changes per client for colors, type and shape.
+   Components use the semantic names (bg-canvas, text-ink, bg-accent, …), never hex values,
+   so a new client is a new set of values here, not a component rewrite.
+   Defaults below are a neutral start (a white just off pure white, grey, ink): replace them with the client's own
+   colours, taken from their current site and their identity (CLAUDE.md, "Kleur en achtergrond"). Cream, beige or dark
+   only with a reason.
+   Record every choice and exception in DESIGN.md. */
+
+@theme {
+  /* Colors — role names, not color names. */
+  --color-canvas: #FAFAFA;        /* page background */
+  --color-surface: #F1F1F2;       /* cards, nav, alternating section bands */
+  --color-surface-strong: #E4E4E7; /* hover/pressed state of a surface, inset cards */
+  --color-ink: #3D3D3D;           /* body text, and the dark panel (contact section) */
+  --color-ink-muted: #5F5F66;     /* secondary text — must keep ≥ 4.5:1 on canvas AND surface */
+  --color-accent: #D24141;        /* primary button + one large-text emphasis per section, nothing else; 4.6:1 with on-accent */
+  --color-on-accent: #FFFFFF;     /* text on the accent button */
+  --color-success: #5C6B3E;       /* form success only */
+  --color-error: #A13D3D;         /* form errors only — deliberately not the accent */
+
+  /* Typography — one family, hierarchy through size and weight. */
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+
+  --text-caption: 12px;          /* hero pill only — no eyebrows elsewhere */
+  --leading-caption: 1.2;
+  --tracking-caption: 0.08em;
+  --text-body-sm: 14px;          /* captions, microcopy — the floor, never smaller */
+  --leading-body-sm: 1.5;
+  --text-body: 16px;             /* body, section sublines */
+  --leading-body: 1.6;
+  --text-lead: 20px;             /* intro paragraph under a section heading */
+  --leading-lead: 1.5;
+  --text-body-lg: 18px;          /* button labels */
+  --leading-body-lg: 1.3;
+  --text-heading-sm: 22px;       /* card titles */
+  --leading-heading-sm: 1.3;
+  --text-quote: 26px;            /* large quote */
+  --leading-quote: 1.4;
+  --text-heading: 30px;          /* hero subline */
+  --leading-heading: 1.4;
+  --text-contact-heading: 32px;  /* heading on the dark panel */
+  --leading-contact-heading: 1.3;
+  --text-heading-lg: 40px;       /* section heading */
+  --text-heading-lg-mobile: 32px; /* section heading below the sm breakpoint */
+  --leading-heading-lg: 1.15;
+  --tracking-heading-lg: -0.01em;
+  /* Weight of the section, page and card headings (heading-section, font-heading): follow the client's font. */
+  --font-weight-heading: 500;
+  --text-display-sm: 48px;       /* large figures, prices */
+  --leading-display-sm: 1.1;
+  --tracking-display-sm: -0.01em;
+  --text-display: 72px;          /* hero heading */
+  --leading-display: 1.05;
+  --tracking-display: -0.02em;
+
+  /* Spacing: use Tailwind's stock scale (p-4 = 16px …). Never declare --spacing-N here:
+     in Tailwind v4 that silently redefines w-N/p-N/m-N for that N. */
+
+  /* Shape */
+  --radius-cards: 16px;
+  --radius-small: 8px;           /* buttons */
+  --radius-inputs: 8px;
+
+  --shadow-float: 0 4px 34px 0 rgb(0 0 0 / 0.08);
+
+  /* Breakpoints — BYQ's values, so BYQ components keep their responsive logic.
+     lg and 2xl sit 1px above md and xl: Tailwind's defaults (1024/1536) would otherwise break the order. */
+  --breakpoint-xs: 479px;
+  --breakpoint-sm: 767px;
+  --breakpoint-md: 991px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1920px;
+  --breakpoint-2xl: 1921px;
+}
+
+:root {
+  --page-max-width: 1200px;
+  /* Side margin of the page (the `wrap` utility): 20px on phones, 64px from sm. */
+  --gutter: 20px;
+
+  /* Motion: 150ms ease-out for hover/focus. Entrance: fade + 50px rise, once, on scroll. */
+  --duration-interaction: 150ms;
+  --easing-interaction: ease-out;
+  --duration-entrance: 600ms;
+  --easing-entrance: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Long, soft finish for image hovers and sliders. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Next level: the move of buttons and links (.btn-roll, .link-draw, .arrow-shoot in global.css), from the nav
+     links of BYQ algarve-navigation-bar-1. */
+  --ease-roll: cubic-bezier(0.86, 0, 0.07, 1);
+  /* Text links and the outline button: soft at the end, the same both ways (src/design.ts). */
+  --ease-link: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 767px) {
+  :root {
+    --gutter: 64px;
+  }
+}

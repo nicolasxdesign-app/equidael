@@ -1,0 +1,223 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import { site } from '../site.config';
+import { interaction } from '../design';
+import DemoBadge from '../components/DemoBadge.astro';
+import DemoVisit from '../components/DemoVisit.astro';
+import PageTransitions from '../components/PageTransitions.astro';
+import PortaalBewerk from '../components/PortaalBewerk.astro';
+import { alternates, defaultLocale, info, isMultilingual, localeFromPath, localePath, siteFor, t } from '../i18n';
+import { getPrices } from '../lib/prices';
+import { portaalAan } from '../lib/portaal';
+import { graph, localBusiness, webPage, website } from '../lib/structured-data';
+import { themeColor } from '../lib/theme';
+import { buttonShape, uiVoice } from '../lib/ui-voice';
+
+interface Props {
+  /** Page title as shown in Google and the browser tab, e.g. "Over ons · Naam zaak". */
+  title: string;
+  /** Shown in Google results and when the page is shared. */
+  description: string;
+  /** Keep Google from indexing the page (the 404 page). */
+  noindex?: boolean;
+  /** This page's own link preview (WhatsApp, Facebook, LinkedIn …): a photo from src/assets, cropped to 1200×630.
+   *  Without it the site's og-image (npm run og). Give a service or project page its own photo. */
+  image?: ImageMetadata;
+  /** What the preview image shows, for screen readers on the platforms that read it. */
+  imageAlt?: string;
+  /** Which part of `image` the 1200×630 crop keeps (sharp's position: 'top', 'bottom', 'left', 'right', 'center' …),
+   *  e.g. 'top' for a portrait whose head sits high in the frame. Default: the centre. */
+  imagePosition?: string;
+  /** 'article' for a news item or blog post; everything else is a 'website'. */
+  type?: 'website' | 'article';
+  /** Breadcrumb after the home page, for Google and AI assistants. Default: this page, named by the part of the
+   *  title before " · ". A deeper page passes the whole trail, e.g. [{ label: 'Diensten', href: '/diensten' },
+   *  { label: 'Tuinaanleg', href: '/diensten/tuinaanleg' }]. */
+  crumbs?: { label: string; href: string }[];
+  /** Demo mode: the badge "Voorbeeldsite van Vexio" (DemoBadge.astro). Off on /voorstel, Vexio's own page. */
+  demoBadge?: boolean;
+  /** false: no data-btn, data-link, data-arrow on <html> (the motion proof sheet sets them per row). */
+  motion?: boolean;
+  /** Extra structured data nodes for this page, e.g. [service(Astro.site!, {…}), faqPage(vragen)]
+   *  (src/lib/structured-data.ts). A null (faqPage() with nothing to say) is skipped. */
+  schema?: (Record<string, unknown> | null)[];
+}
+
+const { title, description, noindex: noindexProp = false, image, imageAlt, imagePosition, type = 'website', crumbs, schema = [], demoBadge = true, motion = true } = Astro.props;
+// A demo is a proposal for a business that has not hired us yet: keep every page out of search engines,
+// also once it runs on a domain of its own.
+const noindex = noindexProp || site.demo;
+// build.format 'file' hands pages their file name (/index.html, /privacy.html): link to the clean URL instead.
+const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '');
+const canonical = new URL(cleanPath, Astro.site);
+// WhatsApp, Facebook and co. fetch the preview from the address in og:url and og:image. Until go-live that is the
+// pages.dev address (site.config.ts → previewUrl), because the domain still serves the old site; then `url` again.
+const shareBase = site.previewUrl || Astro.site!;
+const shareUrl = new URL(cleanPath, shareBase);
+// Link preview: the page's own photo, cropped to 1200×630 and kept light (WhatsApp skips previews of about 300 kB),
+// else the site's image from npm run og (public/og-image.png or .jpg). Left out until one exists.
+const siteImage = ['og-image.png', 'og-image.jpg'].find((file) => existsSync(`public/${file}`));
+// A photo smaller than 1200×630 is cropped to the same shape at its own size (Astro never enlarges).
+const crop = image && Math.min(1, image.width / 1200, image.height / 630);
+const pageImage = image
+  ? await getImage({ src: image, width: Math.round(1200 * crop!), height: Math.round(630 * crop!), fit: 'cover', ...(imagePosition ? { position: imagePosition } : {}), format: 'jpg', quality: 78 })
+  : null;
+const ogImage = pageImage
+  ? { path: pageImage.src, type: 'image/jpeg', width: Math.round(1200 * crop!), height: Math.round(630 * crop!) }
+  : siteImage
+    ? { path: `/${siteImage}`, type: siteImage.endsWith('.png') ? 'image/png' : 'image/jpeg', width: 1200, height: 630 }
+    : null;
+const ogImageUrl = ogImage && new URL(ogImage.path, shareBase);
+const ogImageAlt = imageAlt ?? (pageImage ? '' : site.name);
+// Language of this page, from its URL (/fr/… = French). One-language sites always get the main language.
+const locale = localeFromPath(Astro.url.pathname);
+// Fonts to preload: the faces fonts.css marks with /* preload */ (the upright text font, and the heading font when the
+// site has one; npm run font writes the marks). Italics swap in.
+const preloads = [...readFileSync('src/styles/fonts.css', 'utf8').matchAll(/\/\* preload \*\/\s*@font-face\s*{[^}]*?url\(["']?([^"')]+)["']?\)/g)].map(
+  ([, href]) => href,
+);
+// Icons made by npm run icons (tools/icons.mjs): each is linked once it exists in public/.
+const icon = (file: string) => existsSync(`public/${file}`);
+// Structured data: business, website, this page and its breadcrumb in one @graph (src/lib/structured-data.ts).
+// Not on a noindex page such as the 404.
+const base = Astro.site!;
+const homePath = localePath('/', locale);
+const isHome = (cleanPath.replace(/\/$/, '') || '/') === homePath;
+const trail = isHome ? [] : (crumbs ?? [{ label: title.split(' · ')[0], href: cleanPath }]);
+// The price list (src/content/prijzen.yaml) as offers and price range on the business.
+const prices = await getPrices();
+const jsonLd = noindexProp
+  ? null
+  : graph([
+      localBusiness(base, siteFor(locale).description, prices),
+      website(base, info(locale).htmlLang),
+      ...webPage(base, {
+        url: canonical,
+        name: title,
+        description,
+        lang: info(locale).htmlLang,
+        image: ogImage ? new URL(ogImage.path, base) : undefined,
+        home: { name: t(locale).home, url: new URL(homePath, base) },
+        crumbs: trail.map((crumb) => ({ name: crumb.label, url: new URL(crumb.href, base) })),
+      }),
+      ...schema.filter((node): node is Record<string, unknown> => node !== null),
+    ]);
+// hreflang: every language version of this page, plus x-default (the main language). Only on multilingual sites.
+const versions = isMultilingual && !noindex ? alternates(Astro.url.pathname) : [];
+---
+
+<!doctype html>
+<html
+  lang={info(locale).htmlLang}
+  data-btn={motion ? interaction.button : undefined}
+  data-link={motion ? interaction.link : undefined}
+  data-arrow={motion ? interaction.arrow : undefined}
+  data-ui={uiVoice()}
+  data-btn-shape={buttonShape()}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          {/* Let Google show a large image and a full snippet: it may use them in results, Discover and AI answers. */}
+          <meta name="robots" content="max-image-preview:large, max-snippet:-1" />
+        </>
+      )
+    }
+
+    {icon('favicon.ico') && <link rel="icon" href="/favicon.ico" sizes="32x32" />}
+    {icon('favicon.svg') && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
+    {icon('favicon-96x96.png') && <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />}
+    {icon('apple-touch-icon.png') && <link rel="apple-touch-icon" href="/apple-touch-icon.png" />}
+    {icon('web-app-manifest-192x192.png') && <link rel="manifest" href="/site.webmanifest" />}
+    <meta name="theme-color" content={themeColor('canvas')} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content={info(locale).ogLocale} />
+    {
+      versions.length > 1 &&
+        versions.map(({ locale: lang, path }) => <link rel="alternate" hreflang={info(lang).htmlLang} href={new URL(path, Astro.site)} />)
+    }
+    {
+      versions.length > 1 && versions.some((version) => version.locale === defaultLocale) && (
+        <link rel="alternate" hreflang="x-default" href={new URL(versions.find((version) => version.locale === defaultLocale)!.path, Astro.site)} />
+      )
+    }
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={shareUrl} />
+    {
+      ogImage && (
+        <>
+          <meta property="og:image" content={ogImageUrl} />
+          <meta property="og:image:secure_url" content={ogImageUrl} />
+          <meta property="og:image:type" content={ogImage.type} />
+          <meta property="og:image:width" content={String(ogImage.width)} />
+          <meta property="og:image:height" content={String(ogImage.height)} />
+          {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+        </>
+      )
+    }
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {ogImage && ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <PageTransitions />
+    {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body class:list={[site.demo && demoBadge && 'pb-20']}>
+    <slot />
+    {site.demo && demoBadge && <DemoBadge />}
+    {/* The Vexio-portaal: texts clickable inside the portal's frame (src/lib/portaal.ts), only with portaal.json. */}
+    {portaalAan && <PortaalBewerk />}
+    {/* Demo: a visit through the flyer or the mail (?bron=…) is reported to Vexio, on every page. */}
+    {site.demo && <DemoVisit />}
+    <script>
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll('[data-entrance]').forEach((el) => observer.observe(el));
+    </script>
+    <script>
+      // A container query in ch (the width of the zero of the font, such as Process's columns) is evaluated with the
+      // fallback font while the web font loads, and Chrome does not evaluate it again when the font arrives: switch the
+      // containers off and on once the fonts are in. Queries in px or rem do not need this.
+      const requery = () => {
+        for (const container of document.querySelectorAll<HTMLElement>('[class*="@container"]')) {
+          container.style.containerType = 'normal';
+          void container.offsetWidth;
+          container.style.removeProperty('container-type');
+        }
+      };
+      document.fonts.ready.then(requery);
+      document.fonts.addEventListener('loadingdone', requery);
+    </script>
+    {/* radial and magnetic buttons follow the pointer (src/design.ts); does nothing for the other motions. */}
+    <script>
+      import '../scripts/btn-pointer';
+    </script>
+  </body>
+</html>

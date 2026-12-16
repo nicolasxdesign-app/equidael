@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Source of the link preview (WhatsApp, Messenger, iMessage, Facebook, LinkedIn, mail …): 1200×630.
+     Make it with `npm run og` (tools/og.mjs): that renders this file in Chrome, writes public/og-image.png (or .jpg
+     when a PNG would pass 280 kB, the limit WhatsApp tolerates) and warns about text too close to the edges.
+     Colours come from src/styles/theme.css and the fonts from src/styles/fonts.css (both read by the script below): no
+     values to keep in sync. Per client: the name (one word in the accent), one sentence, and a photo from src/assets
+     (reference it, never copy it). Keep the name and the sentence large and well inside the edges: every platform
+     crops a little, WhatsApp sometimes to a square.
+     Demo mode (site.config.ts → demo: true) shows the label "Voorstel van Vexio"; with demo false it is hidden, so
+     run npm run og again when the business signs.
+     The copy is on the left and the photo on the right: see the comment on .copy below. Keep a name that does not
+     fit on one line short enough to wrap to two, and look at the rendered image before you send it. -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --photo: url("../src/assets/TODO-foto.jpg"); --photo-position: center; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { display: grid; grid-template-columns: 640px 560px; font-family: var(--font-sans); background: var(--color-canvas); color: var(--color-ink); }
+  /* The copy on the left from x=64, the photo 560 px on the right. Facebook, LinkedIn, Messenger, iMessage, Slack
+     and WhatsApp show the whole 1200×630 as long as the size is declared, which Base.astro does: that wide image is
+     the case that always happens, and it is what this split is built for, half a page of photo next to a name with
+     air around it.
+     The price, paid on purpose: WhatsApp sometimes falls back to a square cropped from the centre (x 285 to 915).
+     Copy from x=64 loses its first words there, and a second line of the name falls outside that square altogether.
+     Mirroring the split (photo left, copy from x=616) keeps the name whole in that square, and was tried; we do
+     not ship it, because the client sites already built all have the copy on the left, and a preview that reads
+     like theirs is worth more than the square fallback. So: do not swap the columns, and do not push the copy
+     into the middle 630 px either (880/320 with padding-left 296), which leaves the first quarter of the card empty
+     and squeezes the photo to a strip.
+     Watch the h1 with a very short name: at 72 px three letters measure about 155 px against the 520 px column,
+     while the sentence below runs to about 430 px, so the 28 px line comes out wider than the name and the heading
+     stops carrying the block. Give such a name a larger font-size here. */
+  .copy { display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 0 56px 0 64px; }
+  .pill { display: none; align-self: flex-start; border: 2px dashed color-mix(in srgb, var(--color-ink) 30%, transparent); border-radius: 999px;
+          padding: 8px 18px; font-size: 18px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-muted); }
+  h1 { margin: 0; font-family: var(--font-display); font-size: 72px; line-height: 1.02; letter-spacing: -.02em; font-weight: 700; }
+  p { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 500; color: var(--color-ink-muted); }
+  .demo .pill { display: inline-block; }
+  .accent { color: var(--color-accent); }
+  .photo { background: var(--color-surface) var(--photo) var(--photo-position) / cover no-repeat; }
+</style>
+<script>
+  // npm run og adds ?demo in demo mode: then the label shows.
+  if (location.search.includes('demo')) document.documentElement.classList.add('demo');
+  // Tailwind's @theme block means nothing to a browser: read the tokens from theme.css and set them here.
+  const request = new XMLHttpRequest();
+  request.open('GET', '../src/styles/theme.css', false);
+  request.send();
+  for (const [, name, value] of request.responseText.matchAll(/(--(?:color|font)-[\w-]+):\s*([^;]+);/g)) {
+    document.documentElement.style.setProperty(name, value.trim());
+  }
+  // The site's fonts from src/styles/fonts.css (written by npm run font), with paths into public/.
+  const fonts = new XMLHttpRequest();
+  fonts.open('GET', '../src/styles/fonts.css', false);
+  fonts.send();
+  const style = document.createElement('style');
+  style.textContent = fonts.responseText.replaceAll('url("/fonts/', 'url("../public/fonts/');
+  document.head.append(style);
+</script>
+</head>
+<body>
+  <div class="copy">
+    <!-- Shown only in demo mode (see above). -->
+    <span class="pill">Voorstel van Vexio</span>
+    <h1>Naam van de <span class="accent">zaak</span></h1>
+    <p>Eén zin: wat de zaak doet en waar</p>
+  </div>
+  <div class="photo"></div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+---
+// Before/after: two images of the same view, compared by dragging a divider. For a realisatie (before and after the
+// work) or for /voorstel (the current website and the new one). Not from BYQ (the library has no comparison
+// component); taken from the JT Tuinen demo, in the same language as the BYQ sections: heading and a short line
+// above, the media radius of the cards.
+// Accessible: a native range input over the image drives the split (arrow keys, touch, mouse); the handle sweeps
+// once when the slider comes into view to show it can move (skipped under reduced motion). No GSAP needed.
+// Both images need the same framing: take them from the same spot, or as screenshots at the same size.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  heading: string;
+  text: string;
+  before: ImageMetadata;
+  after: ImageMetadata;
+  beforeAlt: string;
+  afterAlt: string;
+  caption?: string;
+  /** Labels on the two halves. */
+  labels?: [string, string];
+  /** Image aspect ratio, e.g. '16 / 10'. */
+  ratio?: string;
+  id?: string;
+}
+
+const { heading, text, before, after, beforeAlt, afterAlt, caption, labels = ['Voor', 'Na'], ratio = '16 / 10', id = 'voor-na' } = Astro.props;
+const sizes = '(min-width: 1328px) 1200px, calc(100vw - 2 * var(--gutter))';
+---
+
+<section class="section-y bg-canvas" aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <div class="max-w-[46rem]" data-entrance>
+      <h2 id={`${id}-title`} class="text-balance text-[36px] leading-heading-lg font-bold tracking-(--tracking-heading-lg) sm:text-heading-lg">
+        {heading}
+      </h2>
+      {/* overflow-wrap: anywhere breaks a word too long for a phone, such as a long domain on /voorstel, instead of
+          running off the screen. */}
+      <p class="mt-6 max-w-[36rem] [overflow-wrap:anywhere] text-body-lg leading-lead text-ink-muted sm:text-lead">{text}</p>
+    </div>
+
+    <figure class="mt-12 sm:mt-16" data-entrance style="--entrance-delay: 100ms">
+      <div class="ba relative w-full overflow-hidden rounded-cards bg-surface-strong select-none" style={`--pos: 50%; aspect-ratio: ${ratio}`} data-ba>
+        <Image src={before} alt={beforeAlt} widths={[640, 960, 1280, 1600]} sizes={sizes} class="absolute inset-0 size-full object-cover object-top" draggable="false" />
+        <div class="ba-after absolute inset-0">
+          <Image src={after} alt={afterAlt} widths={[640, 960, 1280, 1600]} sizes={sizes} class="absolute inset-0 size-full object-cover object-top" draggable="false" />
+        </div>
+
+        <span class="pointer-events-none absolute top-4 left-4 rounded-full bg-ink/75 px-3.5 py-1.5 text-body-sm leading-body-sm font-bold text-canvas backdrop-blur-sm sm:top-6 sm:left-6">
+          {labels[0]}
+        </span>
+        <span class="pointer-events-none absolute top-4 right-4 rounded-full bg-ink/75 px-3.5 py-1.5 text-body-sm leading-body-sm font-bold text-canvas backdrop-blur-sm sm:top-6 sm:right-6">
+          {labels[1]}
+        </span>
+
+        <div class="ba-handle pointer-events-none absolute inset-y-0 w-0" aria-hidden="true">
+          <span class="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-canvas"></span>
+          <span class="ba-knob absolute top-1/2 left-1/2 flex size-14 -translate-1/2 items-center justify-center rounded-full bg-canvas text-ink shadow-float">
+            <Icon name="arrows-left-right" weight="bold" class="size-6" />
+          </span>
+        </div>
+
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          step="1"
+          class="ba-range absolute inset-0 size-full cursor-ew-resize opacity-0"
+          aria-label={`Vergelijk ${labels[0].toLowerCase()} en ${labels[1].toLowerCase()}: schuif naar links om meer van ${labels[1].toLowerCase()} te zien`}
+          data-ba-range
+        />
+      </div>
+      {caption && <figcaption class="mt-4 text-body-sm leading-body-sm text-ink-muted">{caption}</figcaption>}
+    </figure>
+  </div>
+</section>
+
+<style>
+  .ba-after {
+    clip-path: inset(0 0 0 var(--pos));
+  }
+
+  .ba-handle {
+    left: var(--pos);
+  }
+
+  .ba-knob {
+    transition: scale 0.4s var(--ease-out-expo);
+  }
+
+  .ba:has(.ba-range:active) .ba-knob {
+    scale: 0.92;
+  }
+
+  .ba:has(.ba-range:focus-visible) .ba-knob {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/motion-lite';
+
+  const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((frame) => {
+    const range = frame.querySelector<HTMLInputElement>('[data-ba-range]')!;
+    let stopped = false;
+    const apply = (value: number) => {
+      frame.style.setProperty('--pos', `${value}%`);
+      range.value = String(Math.round(value));
+    };
+
+    range.addEventListener('input', () => {
+      stopped = true;
+      frame.style.setProperty('--pos', `${range.value}%`);
+    });
+
+    if (reducedMotion()) return;
+
+    // One gentle sweep (50 → 72 → 30 → 50) the first time the slider is in view: shows it can be dragged.
+    const legs: [number, number, number][] = [
+      [50, 72, 900],
+      [72, 30, 1100],
+      [30, 50, 800],
+    ];
+    const sweep = (leg = 0) => {
+      if (stopped || leg >= legs.length) return;
+      const [from, to, duration] = legs[leg];
+      const start = performance.now();
+      const step = (now: number) => {
+        if (stopped) return;
+        const t = Math.min(1, (now - start) / duration);
+        apply(from + (to - from) * easeInOut(t));
+        if (t < 1) requestAnimationFrame(step);
+        else sweep(leg + 1);
+      };
+      requestAnimationFrame(step);
+    };
+
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setTimeout(() => sweep(), 400);
+      },
+      { threshold: 0.6 },
+    ).observe(frame);
+  });
+</script>

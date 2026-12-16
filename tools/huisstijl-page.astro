@@ -1,0 +1,259 @@
+---
+// The style sheet of this client (npm run huisstijl): the chosen colours with their measured contrast, the type per
+// role, the buttons and labels in their voice and shape, links, arrows, icons, shape and motion, on one page. For the
+// design gate: Nicolas or the client sees the house style before anything is built. Every value comes from
+// theme.css, design.ts and DESIGN.md, so the sheet is always the site's own. This file lives in tools/, outside the
+// routes: tools/huisstijl.mjs copies it to src/pages/huisstijl.astro for its own build and removes it again, so the
+// page is never in a normal build, the sitemap or the live site. Its imports are written from src/pages/.
+import { readFileSync, existsSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import { interaction } from '../design';
+import { site } from '../site.config';
+import { heroMotion, pageMotion } from '../lib/page-motion';
+import { iconWeight } from '../lib/icons';
+import { buttonShape, uiVoice } from '../lib/ui-voice';
+
+
+const theme = readFileSync('src/styles/theme.css', 'utf8');
+const design = existsSync('DESIGN.md') ? readFileSync('DESIGN.md', 'utf8') : '';
+const mode = design.match(/\*\*Modus:\*\*\s*`?(Next level|Basis)/i)?.[1] ?? '';
+// The design read: the paragraph after **Design read:** (or **Concept:**), without Markdown.
+const read = (design.match(/\*\*(?:Design read|Concept):\*\*\s*([\s\S]*?)(?:\n\n|$)/)?.[1] ?? '').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+
+// Every colour token in theme.css, with its comment as what it is for.
+const colours = [...theme.matchAll(/--color-([a-z0-9-]+):\s*[^;]+;\s*(?:\/\*\s*(.*?)\s*\*\/)?/g)].map(([, name, note]) => ({ name, note: note ?? '' }));
+// Pairs that must read: text on its ground. A token beyond the starter's (a dark band colour, a second accent) is
+// tried with canvas and ink both ways; the page hides the pairs under 3:1, which nobody uses as text on ground.
+const known = ['canvas', 'surface', 'surface-strong', 'ink', 'ink-muted', 'accent', 'on-accent', 'success', 'error'];
+const pairs = [
+  ['ink', 'canvas'],
+  ['ink', 'surface'],
+  ['ink-muted', 'canvas'],
+  ['ink-muted', 'surface'],
+  ['on-accent', 'accent'],
+  ['accent', 'canvas'],
+  ['canvas', 'ink'],
+  ['success', 'canvas'],
+  ['error', 'canvas'],
+  ...colours.filter(({ name }) => !known.includes(name)).flatMap(({ name }) => [[name, 'canvas', 'extra'], ['canvas', name, 'extra'], [name, 'ink', 'extra'], ['ink', name, 'extra']]),
+].filter(([fg, bg]) => colours.some((c) => c.name === fg) && colours.some((c) => c.name === bg));
+
+// The type scale: every --text-* size token, largest first in the order of theme.css, with its role from the comment.
+const sizes = [...theme.matchAll(/--text-([a-z0-9-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/g)]
+  .filter(([, name]) => !/-mobile$/.test(name))
+  .map(([, name, , note]) => ({ name, note: note ?? '', display: /^display|heading/.test(name), has: (kind: string) => new RegExp(`--${kind}-${name}:`).test(theme) }))
+  .reverse();
+const font = (token: string) => theme.match(new RegExp(`--font-${token}:\\s*["']?([^"',;]+)`))?.[1]?.trim();
+const families = [
+  ['Tekst', font('sans')],
+  ['Koppen', font('display')?.startsWith('var(') ? font('sans') : font('display')],
+  ['Knoppen en labels (mono)', uiVoice() === 'mono' ? font('mono') : undefined],
+].filter(([, name]) => name) as [string, string][];
+
+const sample = 'Vakwerk in uw streek, van offerte tot oplevering';
+const icons = ['phone', 'envelope-simple', 'map-pin', 'clock', 'arrow-right', 'check', 'calendar-blank', 'star'];
+const label = 'mb-6 text-body-sm leading-body-sm text-ink-muted';
+---
+
+<Base title={`Huisstijl · ${site.name}`} description="Huisstijlblad: kleuren, typografie, knoppen en beweging van deze site." noindex demoBadge={false}>
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-20 px-5 py-16 sm:px-16">
+    <header class="flex max-w-[56rem] flex-col gap-4">
+      <p class="ui-label text-ink-muted">Huisstijl{mode && ` · ${mode}`}</p>
+      <h1 class="text-display-sm leading-display-sm font-heading tracking-(--tracking-display-sm)">{site.name}</h1>
+      {read && <p class="text-lead leading-lead text-ink-muted">{read}</p>}
+    </header>
+
+    <section class="flex flex-col gap-8" aria-labelledby="kleuren">
+      <h2 id="kleuren" class="text-heading-lg leading-heading-lg tracking-(--tracking-heading-lg)" style="font-family: var(--font-display); font-weight: var(--font-weight-heading, 500)">Kleuren</h2>
+      <div class="grid gap-4 xs:grid-cols-2 md:grid-cols-4">
+        {
+          colours.map(({ name, note }) => (
+            <div class="flex flex-col overflow-hidden rounded-cards border border-ink/12">
+              <div class="h-24" style={`background: var(--color-${name})`} />
+              <div class="flex flex-col gap-1 p-4">
+                <p class="text-body leading-body font-heading">{name}</p>
+                <p class="font-mono text-body-sm leading-body-sm" data-hex={name}>…</p>
+                {note && <p class="text-body-sm leading-body-sm text-ink-muted">{note}</p>}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <div>
+        <p class={label}>Contrast: tekst op zijn achtergrond, minstens 4,5 : 1 (gemeten in de browser, ook met color-mix).</p>
+        <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {
+            pairs.map(([fg, bg, extra]) => (
+              <div class="flex items-center justify-between gap-4 rounded-small px-4 py-3" style={`background: var(--color-${bg}); color: var(--color-${fg})`} data-pair={`${fg}|${bg}`} data-extra={extra}>
+                <span class="text-body leading-body">
+                  {fg} op {bg}
+                </span>
+                <span class="rounded-full bg-canvas px-3 py-1 text-body-sm leading-body-sm font-bold text-ink tabular-nums" data-ratio>
+                  …
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-8" aria-labelledby="typografie">
+      <h2 id="typografie" class="text-heading-lg leading-heading-lg tracking-(--tracking-heading-lg)" style="font-family: var(--font-display); font-weight: var(--font-weight-heading, 500)">Typografie</h2>
+      <div class="flex flex-wrap gap-x-12 gap-y-4">
+        {
+          families.map(([role, name]) => (
+            <div class="flex flex-col gap-1">
+              <p class="ui-label text-ink-muted">{role}</p>
+              <p class="text-heading leading-heading" style={role === 'Koppen' ? 'font-family: var(--font-display)' : role.includes('mono') ? 'font-family: var(--font-mono)' : undefined}>
+                {name}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="flex flex-col">
+        {
+          sizes.map(({ name, note, display, has }) => (
+            <div class="grid items-baseline gap-2 border-t border-ink/12 py-5 md:grid-cols-[14rem_1fr]" data-size={name}>
+              <div class="flex flex-col gap-1">
+                <p class="text-body leading-body font-heading">{name}</p>
+                <p class="font-mono text-body-sm leading-body-sm text-ink-muted" data-measure>…</p>
+                {note && <p class="text-body-sm leading-body-sm text-ink-muted">{note}</p>}
+              </div>
+              <p
+                data-sample
+                class="min-w-0 [overflow-wrap:anywhere]"
+                style={[
+                  `font-size: var(--text-${name})`,
+                  has('leading') && `line-height: var(--leading-${name})`,
+                  has('tracking') && `letter-spacing: var(--tracking-${name})`,
+                  display && 'font-family: var(--font-display); font-weight: var(--font-weight-heading, 500)',
+                ]
+                  .filter(Boolean)
+                  .join('; ')}
+              >
+                {display ? (
+                  <Fragment>
+                    Vakwerk in uw streek, <em>van offerte tot oplevering</em>
+                  </Fragment>
+                ) : (
+                  sample
+                )}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-8" aria-labelledby="knoppen">
+      <h2 id="knoppen" class="text-heading-lg leading-heading-lg tracking-(--tracking-heading-lg)" style="font-family: var(--font-display); font-weight: var(--font-weight-heading, 500)">Knoppen en labels</h2>
+      <p class="text-body leading-body text-ink-muted">
+        Stem <strong class="text-ink">{uiVoice()}</strong>, vorm <strong class="text-ink">{buttonShape()}</strong>, hover{' '}
+        <strong class="text-ink">{interaction.button}</strong>. Beweeg erover, of ga er met Tab door.
+      </p>
+      <div class="flex flex-wrap items-center gap-4">
+        <Button href="#knoppen" block={false}>{site.cta?.label ?? 'Vraag een offerte'}</Button>
+        <Button href="#knoppen" variant="secondary" block={false}>Bekijk het werk</Button>
+        <Button href="#knoppen" variant="secondary" icon="phone" block={false}>Bel ons</Button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 rounded-cards bg-ink p-6">
+        <Button href="#knoppen" block={false}>{site.cta?.label ?? 'Vraag een offerte'}</Button>
+        <Button href="#knoppen" variant="secondary" tone="dark" block={false}>Meer weten</Button>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-cards bg-surface px-5 py-4">
+        <span class="mr-auto text-body-lg leading-body-lg font-heading">{site.shortName || site.name}</span>
+        {(site.nav ?? []).slice(0, 4).map((link: { label: string }, index: number) => <a href="#knoppen" class="ui-label" aria-current={index === 0 ? 'page' : undefined}>{link.label}</a>)}
+      </div>
+      <div class="flex flex-wrap gap-x-12 gap-y-4">
+        <span class="flex flex-col gap-1"><span class="ui-label text-ink-muted">Openingsuren</span><span class="text-body leading-body">Ma tot vr, 8 tot 18 uur</span></span>
+        <span class="flex flex-col gap-1"><span class="ui-label text-ink-muted">Adres</span><span class="text-body leading-body">{site.address?.street ?? 'Straat en nummer'}</span></span>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-8" aria-labelledby="links">
+      <h2 id="links" class="text-heading-lg leading-heading-lg tracking-(--tracking-heading-lg)" style="font-family: var(--font-display); font-weight: var(--font-weight-heading, 500)">Links en pijlen</h2>
+      <p class="text-body leading-body text-ink-muted">
+        Link <strong class="text-ink">{interaction.link}</strong>, pijl <strong class="text-ink">{interaction.arrow}</strong>.
+      </p>
+      <p class="max-w-prose text-body-lg leading-lead">
+        Lees <a href="#links"><span class="link-motion">hoe een opdracht verloopt</span></a>, of bel ons op{' '}
+        <a href="#links"><span class="link-motion">{site.phone?.label || '056 00 00 00'}</span></a>.
+      </p>
+      <a href="#links" class="inline-flex min-h-11 items-center gap-2 self-start text-body-lg leading-body-lg font-heading">
+        <span class="link-motion">Bekijk het project</span>
+        <span class="arrow-motion size-5" aria-hidden="true"><Icon name="arrow-right" /><Icon name="arrow-right" /></span>
+      </a>
+    </section>
+
+    <section class="flex flex-col gap-8" aria-labelledby="iconen">
+      <h2 id="iconen" class="text-heading-lg leading-heading-lg tracking-(--tracking-heading-lg)" style="font-family: var(--font-display); font-weight: var(--font-weight-heading, 500)">Iconen en vorm</h2>
+      <p class="text-body leading-body text-ink-muted">Phosphor, gewicht <strong class="text-ink">{iconWeight()}</strong>.</p>
+      <div class="flex flex-wrap items-center gap-6">{icons.map((name) => <Icon name={name} class="size-7" />)}</div>
+      <div class="flex flex-wrap items-end gap-6">
+        <div class="flex flex-col gap-2"><div class="size-32 rounded-cards bg-surface-strong" /><p class="text-body-sm leading-body-sm text-ink-muted" data-radius="cards">kaart</p></div>
+        <div class="flex flex-col gap-2"><div class="h-12 w-40 rounded-small bg-surface-strong" /><p class="text-body-sm leading-body-sm text-ink-muted" data-radius="small">knop</p></div>
+        <div class="flex flex-col gap-2"><div class="h-12 w-40 rounded-inputs border border-ink/30 bg-canvas" /><p class="text-body-sm leading-body-sm text-ink-muted" data-radius="inputs">veld</p></div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4" aria-labelledby="beweging">
+      <h2 id="beweging" class="text-heading-lg leading-heading-lg tracking-(--tracking-heading-lg)" style="font-family: var(--font-display); font-weight: var(--font-weight-heading, 500)">Beweging</h2>
+      <dl class="grid max-w-[40rem] grid-cols-[12rem_1fr] gap-x-6 gap-y-2 text-body leading-body">
+        <dt class="text-ink-muted">Tussen pagina's</dt><dd>{pageMotion()}</dd>
+        <dt class="text-ink-muted">Eerste scherm</dt><dd>{heroMotion()}</dd>
+        <dt class="text-ink-muted">Knoppen, links, pijlen</dt><dd>{interaction.button}, {interaction.link}, {interaction.arrow}</dd>
+      </dl>
+      <p class="text-body-sm leading-body-sm text-ink-muted">Alle opties naast elkaar: npm run motion.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // Colours as hex and contrast ratios, read from what the browser computes (also oklch and color-mix).
+  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+  const rgb = (colour: string) => {
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillStyle = colour;
+    probe.fillRect(0, 0, 1, 1);
+    return [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+  const luminance = ([r, g, b]: number[]) => {
+    const [R, G, B] = [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  };
+  const ratio = (a: number[], b: number[]) => {
+    const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  for (const el of document.querySelectorAll<HTMLElement>('[data-hex]')) {
+    el.textContent = `#${rgb(token(el.dataset.hex!)).map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('[data-pair]')) {
+    const [fg, bg] = el.dataset.pair!.split('|');
+    const value = ratio(rgb(token(fg)), rgb(token(bg)));
+    if (el.dataset.extra && value < 3) {
+      el.remove();
+      continue;
+    }
+    const badge = el.querySelector<HTMLElement>('[data-ratio]')!;
+    badge.textContent = `${value.toFixed(1).replace('.', ',')} : 1${value < 4.5 ? ' ✗' : ''}`;
+    if (value < 4.5) badge.style.outline = '2px solid var(--color-error)';
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('[data-size]')) {
+    const text = el.querySelector<HTMLElement>('[data-sample]')!;
+    const style = getComputedStyle(text);
+    const size = parseFloat(style.fontSize);
+    const lead = style.lineHeight === 'normal' ? 'normal' : (parseFloat(style.lineHeight) / size).toFixed(2);
+    const track = style.letterSpacing === 'normal' ? '0' : (parseFloat(style.letterSpacing) / size).toFixed(3);
+    el.querySelector('[data-measure]')!.textContent = `${Math.round(size * 10) / 10}px · ${lead} · ${track}em`;
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('[data-radius]')) {
+    const box = el.previousElementSibling as HTMLElement;
+    el.textContent += ` · ${getComputedStyle(box).borderTopLeftRadius}`;
+  }
+</script>

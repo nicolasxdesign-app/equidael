@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects. Replacing an existing site? Send every old address to its new place with a 301,
+# so Google and old links keep working. List the old site's pages first (its sitemap.xml, or a site: search).
+# One rule per line: old path, new path, status. Remove the # to activate a rule.
+#
+# /oude-pagina   /#sectie   301
+# /contact.html  /#contact  301

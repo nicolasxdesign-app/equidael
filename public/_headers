@@ -1,0 +1,12 @@
+# Cloudflare Pages response headers.
+# The *.pages.dev addresses are test copies of the live site: keep them out of Google.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+# Security headers on every page. No Content-Security-Policy: Turnstile and the form need their own origins.
+# HSTS starts at one day on purpose; raise it (to a year) once the live site has run a few weeks without problems.
+/*
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=86400

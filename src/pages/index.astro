@@ -1,0 +1,39 @@
+---
+// Home page. The hero below is a plain placeholder so a fresh copy builds and shows something:
+// replace it with the client's sections, built from BYQ components (see CLAUDE.md, "Secties bouwen").
+// Keep <Notice /> at the top of the new hero: a closure or holiday is the first thing a visitor should see.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Practical from '../components/sections/Practical.astro';
+import Faq from '../components/sections/Faq.astro';
+import Contact from '../components/sections/Contact.astro';
+import Footer from '../components/Footer.astro';
+import Notice from '../components/Notice.astro';
+import { localeFromPath, siteFor } from '../i18n';
+
+// In a second language this page is copied to src/pages/fr/index.astro (see CLAUDE.md "Meertalig"); the facts
+// follow the language through siteFor().
+const site = siteFor(localeFromPath(Astro.url.pathname));
+---
+
+<Base title={site.name} description={site.description}>
+  <Nav />
+  <main>
+    <section class="bg-canvas pt-32 pb-16 sm:pt-50 sm:pb-30">
+      <div class="px-5 sm:px-16">
+        <div class="mx-auto flex max-w-(--page-max-width) flex-col items-start gap-6" data-entrance>
+          <Notice />
+          <h1 class="max-w-225 text-balance text-[44px] leading-display tracking-(--tracking-display) font-bold sm:text-display">
+            {site.name}
+          </h1>
+          <p class="max-w-170 text-[20px] leading-heading sm:text-heading">{site.description}</p>
+        </div>
+      </div>
+    </section>
+    {/* Example sections with `todo`s, demo only until the business tells us the real content (see the sections). */}
+    {site.demo && <Practical />}
+    {site.demo && <Faq />}
+    <Contact />
+  </main>
+  <Footer />
+</Base>

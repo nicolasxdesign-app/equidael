@@ -1,0 +1,115 @@
+---
+// FAQ accordion — heading left (sticky on desktop), questions right that open one by one, the first one open.
+// For /voorstel (Vexio's own questions) and for Next level sites; a Basis site uses Faq.astro (all answers open).
+// Structure from BYQ "Two-Column FAQ Accordion Section" (kelvin-faq-1), taken from the JT Tuinen demo: 1fr / 1.5fr
+// grid, two-tone H2, ruled items with a "+" that turns 45°, answers opening with a 0.5s expo-out height animation.
+// Changed: native <details>/<summary> (works without JavaScript, announced as expandable), no eyebrow or dot,
+// Phosphor plus icon. No structured data of its own: a page with the client's own questions gives Base the same list,
+// schema={[faqPage(items)]} (src/lib/structured-data.ts), never for Vexio's questions. On phones one column as wide as
+// the page (grid-cols-1): a heading word that is too wide for a wide font runs out of its own box, it no longer widens
+// the questions with it. Give such a word a soft hyphen in `lead` or `heading` ('Veel\u00ADgestelde').
+import Icon from '../ui/Icon.astro';
+
+interface Item {
+  question: string;
+  /** One entry per paragraph. */
+  answer: string[];
+}
+
+interface Props {
+  /** Muted first part of the heading, e.g. 'Veelgestelde'. */
+  lead: string;
+  /** The rest of the heading, e.g. 'vragen.' */
+  heading: string;
+  items: Item[];
+  id?: string;
+}
+
+const { lead, heading, items, id = 'vragen' } = Astro.props;
+---
+
+<section class="section-y bg-canvas" aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <div class="grid grid-cols-1 items-start gap-10 md:grid-cols-[1fr_1.5fr] md:gap-16">
+      <h2
+        id={`${id}-title`}
+        class="max-w-[14ch] text-balance text-[36px] leading-heading-lg font-bold tracking-(--tracking-heading-lg) sm:text-heading-lg md:sticky md:top-32"
+        data-entrance
+      >
+        <span class="text-ink-muted">{lead}</span>{' '}
+        {heading}
+      </h2>
+
+      <div class="border-b border-ink/15" data-entrance style="--entrance-delay: 100ms">
+        {
+          items.map((item, index) => (
+            <details class="faq-item border-t border-ink/15" open={index === 0} data-faq>
+              <summary class="faq-q flex cursor-pointer list-none items-center justify-between gap-6 rounded-[4px] py-7 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:py-8">
+                <h3 class="text-[20px] leading-[1.25] font-bold tracking-[-0.01em] sm:text-[22px] md:text-[24px]">{item.question}</h3>
+                <span class="faq-icon flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink">
+                  <Icon name="plus" class="size-5" />
+                </span>
+              </summary>
+              <div class="faq-panel overflow-hidden">
+                <div class="flex max-w-[60ch] flex-col gap-4 pb-8 text-body-lg leading-lead text-ink-muted sm:text-lead">
+                  {item.answer.map((paragraph) => <p>{paragraph}</p>)}
+                </div>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-icon {
+    transition:
+      transform 0.4s var(--ease-out-expo),
+      background-color var(--duration-interaction) ease-out,
+      border-color var(--duration-interaction) ease-out;
+  }
+
+  .faq-item[open] .faq-icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-q:hover .faq-icon {
+    border-color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/motion-lite';
+
+  document.querySelectorAll<HTMLDetailsElement>('[data-faq]').forEach((item) => {
+    const summary = item.querySelector('summary')!;
+    const panel = item.querySelector<HTMLElement>('.faq-panel')!;
+    let animating = false;
+
+    summary.addEventListener('click', (event) => {
+      if (reducedMotion()) return;
+      event.preventDefault();
+      if (animating) return;
+      animating = true;
+
+      const opening = !item.open;
+      if (opening) item.open = true;
+      const full = panel.scrollHeight;
+      const animation = panel.animate(
+        { height: opening ? ['0px', `${full}px`] : [`${full}px`, '0px'] },
+        { duration: 500, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      );
+      animation.onfinish = () => {
+        if (!opening) item.open = false;
+        animating = false;
+      };
+    });
+  });
+</script>

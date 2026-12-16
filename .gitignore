@@ -1,0 +1,31 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+
+# Output of npm run qa (report and screenshots), regenerated on every run
+/qa/
+
+# Work files of this client that never go to GitHub: downloads of the old site, stock originals with their
+# metadata, logo work, research, test scripts. Everything of a client stays in klanten/<client>, never next to it.
+# Anchored with a slash, like /qa/ above: a pattern without one matches a directory of that name at any depth, so
+# werk/ also swallowed src/assets/werk/, a photo folder of a client. Those photos never reached GitHub, while every
+# build and every npm run qa on the Mac kept working because the files were there, and Cloudflare failed on a clean
+# clone with UNRESOLVED_IMPORT (2026-10-23).
+/werk/
+
+# Client correspondence: per-client copies of the templates in docs/, never on GitHub
+mail-*.md
+vragenlijst-*.md
+verwerkersovereenkomst-*.md
+
+# Claude Code: personal settings and the worktrees of parallel sessions stay on this Mac
+.claude/settings.local.json
+.claude/worktrees/
+.dev.vars
+.env.*
+!.env.example
+/node_modules
+# Copied in by npm run huisstijl for one build, removed again (tools/huisstijl-page.astro)
+src/pages/huisstijl.astro

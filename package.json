@@ -1,0 +1,44 @@
+{
+  "name": "vexio-starter",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "crops": "node tools/crops.mjs",
+    "icons": "node tools/icons.mjs",
+    "photos": "node tools/photos.mjs",
+    "qa": "astro build && node tools/qa.mjs",
+    "contrast-media": "astro build && node tools/contrast-media.mjs",
+    "sheet": "node tools/sheet.mjs",
+    "shot": "node tools/shot.mjs",
+    "og": "node tools/og.mjs",
+    "indexnow": "node tools/indexnow.mjs",
+    "font": "node tools/font.mjs",
+    "sync-starter": "node tools/sync-starter.mjs",
+    "qr": "node tools/qr.mjs",
+    "motion": "node tools/motion.mjs",
+    "compare": "node tools/compare.mjs",
+    "mood": "node tools/mood.mjs",
+    "inspiratie": "node tools/inspiratie.mjs",
+    "referentie": "node tools/referentie.mjs",
+    "gems": "node tools/gems.mjs",
+    "huisstijl": "node tools/huisstijl.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "@phosphor-icons/core": "^2.1.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.3.5",
+    "gsap": "^3.15.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "axe-core": "^4.13.0",
+    "exif-reader": "^2.0.3",
+    "puppeteer-core": "^25.12.0",
+    "qrcode": "^1.5.4"
+  }
+}

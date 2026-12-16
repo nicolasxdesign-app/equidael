@@ -1,0 +1,428 @@
+---
+// Page transitions (CLAUDE.md, "Paginaovergangen"), in one component so every site gets them through
+// npm run sync-starter, also a site whose Base.astro or global.css has its own changes: Base.astro puts
+// <PageTransitions /> in the <head>.
+// - First out, then in, never both at once: at the click on a link to another page the old page goes (a veil,
+//   scripts/page-leave.ts) while the next one loads; then the browser navigates and the new page comes in with a
+//   cross-document view transition. Back and forward have no click: there the old page goes in the transition itself.
+// - How, per client: data-page on <html>, from src/design.ts (interaction.page, src/lib/page-motion.ts): 'fade'
+//   (Basis), 'curtain', 'wipe', 'columns', 'scale', 'iris', 'title', or 'none' (no transition at all).
+// - One way in per page: the first screen stands still ('still', interaction.hero, Basis) and only content further
+//   down plays its entrance on scroll; or it plays its entrance on a direct visit ('intro') and stands still after a
+//   page transition, which was the way in then. Gems ask heroIntro() (scripts/motion-lite.ts).
+// - The nav (the first [data-nav-root] or [data-menu-root] on the page) and the demo badge keep their own place and
+//   stay still while the content changes; a curtain covers the nav too. Give no other element the names site-nav or
+//   demo-badge.
+// - Whether this page came in through a transition is known in the <head> already (the old page notes the address
+//   it leaves for on pageswap), so a gem knows it before it starts: arrivedByTransition().
+// - Browsers without cross-document view transitions get the leaving step and then an ordinary page load; under
+//   reduced motion there is neither.
+// - Phones have no hover: a page of the site is fetched at the touch, a moment before the tap becomes a click
+//   (astro.config.mjs prefetches on hover and focus).
+import { heroMotion, pageMotion } from '../lib/page-motion';
+
+const page = pageMotion();
+const hero = heroMotion();
+---
+
+<script is:inline define:vars={{ page, hero }}>
+  // The proof sheet tries every motion: /beweging?overgang=curtain, /beweging?hero=intro (npm run motion).
+  const proof = location.pathname === '/beweging' ? new URLSearchParams(location.search) : null;
+  document.documentElement.dataset.page = proof?.get('overgang') || page;
+  document.documentElement.dataset.hero = proof?.get('hero') || hero;
+  // Came in through a page transition: the page before noted this address on pageswap.
+  try {
+    if (sessionStorage.getItem('page-arrive') === location.href.split('#')[0]) document.documentElement.dataset.arrived = 'transition';
+    sessionStorage.removeItem('page-arrive');
+  } catch {}
+  // The first nav root on the page, named by script: a name in CSS on [data-menu-root] would also hit another part
+  // that uses the attribute (a menu card), and two elements with one name cancel the transition. Not under a curtain,
+  // which covers the nav as well, and not when the visitor leaves through the open phone menu (nav-leaving, set by
+  // scripts/menu.ts): then the whole screen, menu included, goes as one, instead of the menu shrinking into a bar.
+  const nameNav = () => {
+    const nav = document.querySelector('[data-nav-root], [data-menu-root]');
+    const covered = ['curtain', 'columns', 'title'].includes(document.documentElement.dataset.page) || document.documentElement.classList.contains('nav-leaving');
+    if (nav) nav.style.viewTransitionName = covered ? 'none' : 'site-nav';
+  };
+  // 'columns' and 'title' lift their curtain on the new page itself: a layer that covers it as it is revealed, and
+  // goes once its animation is done. The strips match scripts/page-leave.ts (STRIPS).
+  const arrive = (page) => {
+    if (page !== 'columns' && page !== 'title') return;
+    const layer = document.createElement('div');
+    layer.className = 'page-arrive';
+    layer.setAttribute('aria-hidden', 'true');
+    if (page === 'columns') {
+      for (let strip = 0; strip < 5; strip++) {
+        const piece = document.createElement('i');
+        piece.style.setProperty('--i', String(strip));
+        layer.append(piece);
+      }
+    } else {
+      const name = document.createElement('p');
+      name.textContent = document.title.split(' · ')[0];
+      layer.append(name);
+    }
+    (document.body || document.documentElement).append(layer);
+    const done = () => layer.remove();
+    Promise.all(layer.getAnimations({ subtree: true }).map((animation) => animation.finished)).then(done, done);
+  };
+  addEventListener('pageswap', (event) => {
+    if (!event.viewTransition) return;
+    if (document.documentElement.dataset.page === 'none') {
+      event.viewTransition.skipTransition();
+      return;
+    }
+    nameNav();
+    try {
+      const next = event.activation?.entry?.url;
+      if (next) sessionStorage.setItem('page-arrive', next.split('#')[0]);
+    } catch {}
+  });
+  addEventListener('pagereveal', (event) => {
+    if (!event.viewTransition) return;
+    const root = document.documentElement;
+    if (root.dataset.page === 'none') {
+      event.viewTransition.skipTransition();
+      return;
+    }
+    nameNav();
+    root.dataset.arrived = 'transition';
+    arrive(root.dataset.page);
+    // 'intro': the transition was the way in, so what is in view stands at its end state.
+    if (root.dataset.hero === 'intro') {
+      for (const element of document.querySelectorAll('[data-entrance]')) {
+        if (element.getBoundingClientRect().top >= innerHeight) continue;
+        element.style.transition = 'none';
+        element.classList.add('is-visible');
+        requestAnimationFrame(() => requestAnimationFrame(() => element.style.removeProperty('transition')));
+      }
+    }
+    // 'iris' opens from where the visitor clicked on the page before (scripts/page-leave.ts).
+    try {
+      const [x, y] = (sessionStorage.getItem('page-iris') || '50% 50%').split(' ');
+      root.style.setProperty('--iris-x', x);
+      root.style.setProperty('--iris-y', y);
+    } catch {}
+    // Arrived on an anchor (/#contact): stand on it as the page comes in, instead of scrolling there smoothly
+    // (scroll-behavior: smooth) after it has come in at the top.
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) {
+      root.style.scrollBehavior = 'auto';
+      target.scrollIntoView();
+      requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'));
+    }
+  });
+</script>
+
+<script>
+  import { prefetchPage } from '../scripts/prefetch-page';
+  import { leaveTo, leavesForPage, restore } from '../scripts/page-leave';
+
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      const link = (event.target as Element).closest?.('a');
+      if (link && !link.target && !link.hasAttribute('download')) prefetchPage(link.href);
+    },
+    { passive: true },
+  );
+  // 'still': the first screen is there at once (the styles below); what lies further down waits for its entrance on
+  // scroll. It is hidden only now, out of sight, so nothing in view ever blinks. Base.astro reveals it (is-visible).
+  if (document.documentElement.dataset.hero === 'still') {
+    for (const element of document.querySelectorAll<HTMLElement>('[data-entrance]')) {
+      if (element.getBoundingClientRect().top < innerHeight || element.classList.contains('is-visible')) continue;
+      element.style.transition = 'none';
+      element.classList.add('entrance-wait');
+      void element.offsetWidth;
+      element.style.removeProperty('transition');
+    }
+  }
+
+  // After every other click handler (the phone menu closes first and then leaves through leaveTo itself).
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest?.('a') ?? null;
+    if (document.documentElement.dataset.page === 'none' && !link?.dataset.pageMotion) return;
+    if (!leavesForPage(event, link)) return;
+    event.preventDefault();
+    // A click by keyboard has no position: then from the middle of the link.
+    const box = link.getBoundingClientRect();
+    const point = event.detail ? { x: event.clientX, y: event.clientY } : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    leaveTo(link.href, link.dataset.pageMotion, point);
+  });
+  // Back to this page from the back-forward cache: it was frozen while leaving.
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) restore();
+  });
+</script>
+
+<!-- Inline, not in the bundled CSS: a script that measures the page before a large stylesheet has loaded (a
+     SplitText hero) makes the browser read the styles without @view-transition, and it then cancels the transition. -->
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    /* The leaving step on the old page (scripts/page-leave.ts appends the veil at the click). Under the nav (z-50),
+       over everything else. */
+    .page-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 49;
+      pointer-events: none;
+      background: var(--color-canvas);
+      animation: page-veil-in 0.15s ease-out both;
+    }
+    .page-veil > i {
+      display: none;
+    }
+    @keyframes page-veil-in {
+      from {
+        opacity: 0;
+      }
+    }
+
+    /* fade: no veil (scripts/page-leave.ts): the browser keeps the old page until the next one is ready, then the old
+       one fades out in 0.1 s while the new one fades in and rises. */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) {
+      animation: page-out 0.1s ease-out both;
+    }
+    ::view-transition-new(root) {
+      animation: page-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+    }
+    @keyframes page-out {
+      to {
+        opacity: 0;
+      }
+    }
+    @keyframes page-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+
+    /* curtain: a curtain in ink (or --page-curtain in theme.css) slides up over the whole screen, nav included, and
+       lifts off the new page. */
+    :root[data-page='curtain'] .page-veil {
+      z-index: 60;
+      background: var(--page-curtain, var(--color-ink));
+      animation: page-curtain-in 0.45s cubic-bezier(0.76, 0, 0.24, 1) both;
+    }
+    @keyframes page-curtain-in {
+      from {
+        transform: translateY(100%);
+      }
+    }
+    :root[data-page='curtain']::view-transition-old(root) {
+      z-index: 1;
+      animation: page-curtain-off 0.6s cubic-bezier(0.76, 0, 0.24, 1) both;
+    }
+    @keyframes page-curtain-off {
+      from {
+        clip-path: inset(0 0 0 0);
+      }
+      to {
+        clip-path: inset(0 0 100% 0);
+      }
+    }
+    :root[data-page='curtain']::view-transition-new(root) {
+      animation: page-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes page-rise {
+      from {
+        transform: translateY(48px);
+      }
+    }
+
+    /* wipe: the old page dims, the new one slides up over it from below, under the nav. */
+    :root[data-page='wipe'] .page-veil {
+      background: var(--color-ink);
+      animation: page-dim 0.25s ease-out both;
+    }
+    @keyframes page-dim {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 0.35;
+      }
+    }
+    :root[data-page='wipe']::view-transition-old(root) {
+      animation: page-dim-old 0.6s ease-out both;
+    }
+    @keyframes page-dim-old {
+      to {
+        filter: brightness(0.6);
+      }
+    }
+    :root[data-page='wipe']::view-transition-new(root) {
+      animation: page-wipe-in 0.6s cubic-bezier(0.76, 0, 0.24, 1) both;
+    }
+    @keyframes page-wipe-in {
+      from {
+        transform: translateY(100%);
+      }
+    }
+
+    /* columns: the curtain comes up in five strips, one after the other, and lifts off the new page the same way. */
+    :root[data-page='columns'] .page-veil {
+      z-index: 60;
+      display: flex;
+      background: none;
+      animation: none;
+    }
+    :root[data-page='columns'] .page-veil > i,
+    .page-arrive > i {
+      display: block;
+      flex: 1;
+      margin-right: -1px;
+      background: var(--page-curtain, var(--color-ink));
+    }
+    :root[data-page='columns'] .page-veil > i {
+      animation: page-strip-in 0.4s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--i) * 0.045s) both;
+    }
+    @keyframes page-strip-in {
+      from {
+        transform: translateY(100%);
+      }
+    }
+    .page-arrive {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      pointer-events: none;
+    }
+    .page-arrive > i {
+      animation: page-strip-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) calc(0.05s + var(--i) * 0.045s) both;
+    }
+    @keyframes page-strip-out {
+      to {
+        transform: translateY(-100%);
+      }
+    }
+    /* columns and title: the old page is the curtain, the new one is covered by .page-arrive: no blend needed. */
+    :root:is([data-page='columns'], [data-page='title'])::view-transition-old(root) {
+      animation: none;
+      opacity: 0;
+    }
+    :root:is([data-page='columns'], [data-page='title'])::view-transition-new(root) {
+      animation: none;
+    }
+
+    /* title: the curtain comes up; on the new page its name shows in the middle, then the curtain lifts. */
+    :root[data-page='title'] .page-veil {
+      z-index: 60;
+      background: var(--page-curtain, var(--color-ink));
+      animation: page-curtain-in 0.4s cubic-bezier(0.76, 0, 0.24, 1) both;
+    }
+    :root[data-page='title'] .page-arrive {
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      background: var(--page-curtain, var(--color-ink));
+      animation: page-title-lift 0.55s cubic-bezier(0.76, 0, 0.24, 1) 0.55s both;
+    }
+    @keyframes page-title-lift {
+      from {
+        clip-path: inset(0 0 0 0);
+      }
+      to {
+        clip-path: inset(0 0 100% 0);
+      }
+    }
+    .page-arrive > p {
+      margin: 0;
+      color: var(--color-canvas);
+      font-family: var(--font-display, var(--font-sans));
+      font-size: clamp(2.5rem, 8vw, 6rem);
+      line-height: 1.05;
+      letter-spacing: var(--tracking-display, -0.02em);
+      text-align: center;
+      animation: page-title-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes page-title-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+
+    /* scale: the page shrinks a little and fades, the new one settles in from just over full size. */
+    :root[data-page='scale'] .page-veil {
+      animation: page-veil-half 0.15s ease-out both;
+    }
+    @keyframes page-veil-half {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 0.5;
+      }
+    }
+    :root[data-page='scale']::view-transition-old(root) {
+      animation: page-shrink 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+    @keyframes page-shrink {
+      to {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+    :root[data-page='scale']::view-transition-new(root) {
+      animation: page-settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+    @keyframes page-settle {
+      from {
+        opacity: 0;
+        transform: scale(1.03);
+      }
+    }
+
+    /* iris: the old page dims a little, the new one opens as a circle from where the visitor clicked. */
+    :root[data-page='iris'] .page-veil {
+      background: var(--color-ink);
+      animation: page-dim-light 0.2s ease-out both;
+    }
+    @keyframes page-dim-light {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 0.2;
+      }
+    }
+    :root[data-page='iris']::view-transition-old(root) {
+      animation: none;
+    }
+    :root[data-page='iris']::view-transition-new(root) {
+      animation: page-iris 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+    @keyframes page-iris {
+      from {
+        clip-path: circle(0% at var(--iris-x, 50%) var(--iris-y, 50%));
+      }
+      to {
+        clip-path: circle(150% at var(--iris-x, 50%) var(--iris-y, 50%));
+      }
+    }
+  }
+  /* 'still': entrances in the first screen do not play (the styles of global.css hide every [data-entrance] until it
+     is revealed; this wins from them). Further down, the script above marks them .entrance-wait, and they enter. */
+  :root[data-hero='still'] [data-entrance]:not(.entrance-wait) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  [data-demo-badge] {
+    view-transition-name: demo-badge;
+  }
+  :root:is([data-page='curtain'], [data-page='columns'], [data-page='title']) [data-demo-badge] {
+    view-transition-name: none;
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+// Button — an action as a link, in the two kinds CLAUDE.md allows. Use it instead of repeating the classes.
+// primary: accent fill, for the page's one primary action. secondary: a border (never a second filled colour).
+// The hover follows the site's choice in src/design.ts (CLAUDE.md, "Beweging van knoppen en links"):
+//   basis: hover 8% darker, active 12% darker and a slight press; secondary one step darker.
+//   roll, wipe, inset, push, swap, radial, stagger, outline, magnetic: .btn-motion (global.css). The fills use --btn-fill with the label in
+//   --btn-fg-hover: primary fills ink with a canvas label; secondary on a dark band or photo fills canvas with an ink
+//   label, on light it fills ink. Check the contrast of those pairs.
+// The label's type follows the site's voice (.ui-button, src/lib/ui-voice.ts), the corners and an icon cell its shape
+// (data-btn-shape: plain, pill, pill-icon, split, ring). pill-icon and split put the icon (an arrow by default) in a
+// cell after the label, which answers to the site's arrow motion.
+// Both: at least 48px high, a 2px focus ring with 2px offset, full width on phones unless block={false}.
+//   As wide as its label on one line, never wider than its container: a label that does not fit (a wide font on a
+//   small phone) wraps onto a second line, centred. The label's copy (for roll and swap) wraps with it.
+// A form's submit stays a <button> in its own component: the same .btn-motion markup by hand (see global.css).
+import Icon, { type IconName } from './Icon.astro';
+import { interaction, type ButtonMotion } from '../../design';
+import { buttonShape, hasCell, type ButtonShape } from '../../lib/ui-voice';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary';
+  /** 'dark' on a dark band or a photo: a light border and focus ring. */
+  tone?: 'light' | 'dark';
+  /** Opens in a new tab (another website). */
+  external?: boolean;
+  /** Full width on phones (CLAUDE.md, "Mobiel eerst controleren"). */
+  block?: boolean;
+  /** An icon before the label, e.g. 'envelope' or 'phone' (ui/Icon.astro); in the cell with pill-icon and split. */
+  icon?: IconName;
+  /** Another hover than the site's (only the proof sheet, npm run motion, needs this). */
+  motion?: ButtonMotion;
+  /** Another shape than the site's (the proof sheet, or one button that must differ). */
+  shape?: ButtonShape;
+  class?: string;
+  'aria-label'?: string;
+}
+
+const { href, variant = 'primary', tone = 'light', external = false, block = true, icon, motion = interaction.button, shape = buttonShape(), class: className, ...rest } = Astro.props;
+const target = external ? { target: '_blank', rel: 'noopener' } : {};
+const dark = tone === 'dark';
+const moving = motion !== 'basis';
+const cell = hasCell(shape);
+// The icon in the round cell of pill-icon: the button's own colour, on a disc in the colour of the label.
+const cellColour = `--btn-cell-fg: var(${variant === 'primary' ? '--color-accent' : dark ? '--color-ink' : '--color-canvas'})`;
+const motionColours =
+  variant === 'primary'
+    ? '--btn-fill: var(--color-ink); --btn-fg-hover: var(--color-canvas); --btn-line: var(--color-ink)'
+    : dark
+      ? '--btn-fill: var(--color-canvas); --btn-fg-hover: var(--color-ink); --btn-border: 1px; --btn-line: var(--color-canvas)'
+      : '--btn-fill: var(--color-ink); --btn-fg-hover: var(--color-canvas); --btn-border: 1px; --btn-line: var(--color-ink)';
+const label = moving ? await Astro.slots.render('default') : '';
+// stagger: the label as words of letters, each letter with its place in the label (--i) for its delay.
+const plain = label
+  .replace(/<[^>]+>/g, '')
+  .replace(/&nbsp;|&#160;/g, '\u00A0')
+  .replace(/&amp;/g, '&')
+  .replace(/&#39;|&#x27;/g, "'")
+  .replace(/&quot;/g, '"')
+  .trim();
+let position = 0;
+const words = plain.split(/\s+/).filter(Boolean).map((word) => [...word].map((letter) => ({ letter, i: position++ })));
+---
+
+<a
+  href={href}
+  {...target}
+  {...rest}
+  data-btn-shape={shape}
+  data-tone={dark ? 'dark' : undefined}
+  style={[moving && motionColours, shape === 'pill-icon' && cellColour].filter(Boolean).join('; ') || undefined}
+  class:list={[
+    // w-max: as wide as the label on one line, also to the layout around it (a column sized by its content);
+    // max-w-full: never wider than its container, where the label wraps. Full width on phones: min-w-full.
+    'btn-shape ui-button inline-flex min-h-12 w-max max-w-full rounded-(--ui-radius) active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2',
+    // The label in the middle; with a cell, the label on the left and the cell on the right (global.css).
+    shape === 'pill-icon'
+      ? 'items-center justify-between gap-4 pr-1.5 pl-6 text-left'
+      : shape === 'split'
+        ? 'items-stretch justify-between gap-5 pl-6 text-left'
+        : 'items-center justify-center gap-2 px-6 text-center',
+    moving
+      ? [
+          'btn-motion',
+          variant === 'primary' ? 'bg-accent text-on-accent' : dark ? 'border border-canvas/40 text-canvas hover:border-canvas' : 'border border-ink/20 text-ink hover:border-ink',
+        ]
+      : [
+          'transition-[background-color,border-color,scale] duration-(--duration-interaction) ease-(--easing-interaction) motion-reduce:transition-none',
+          variant === 'primary'
+            ? 'bg-accent text-on-accent hover:bg-[color-mix(in_srgb,var(--color-accent),black_8%)] active:bg-[color-mix(in_srgb,var(--color-accent),black_12%)]'
+            : dark
+              ? 'border border-canvas/40 text-canvas hover:border-canvas/70 hover:bg-canvas/10'
+              : 'border border-ink/20 text-ink hover:border-ink/40 hover:bg-surface',
+        ],
+    dark ? 'focus-visible:outline-canvas' : 'focus-visible:outline-ink',
+    block && 'max-sm:min-w-full',
+    className,
+  ]}
+>
+  {icon && !cell && <Icon name={icon} class={moving ? 'btn-motion-icon size-5' : 'size-5'} />}
+  {
+    moving ? (
+      <Fragment>
+        <span class="btn-motion-label">
+          <span set:html={label} />
+          <span aria-hidden="true" set:html={label} />
+          <span class="btn-motion-chars" aria-hidden="true">
+            {words.map((word, index) => (
+              <Fragment>
+                {index > 0 && ' '}
+                <span>
+                  {word.map(({ letter, i }) => (
+                    <span style={`--i: ${i}`}>{letter}</span>
+                  ))}
+                </span>
+              </Fragment>
+            ))}
+          </span>
+        </span>
+        {/* outline: the line around the edge. pathLength 100 makes the dash run the whole edge at any size; the
+            rectangle's path starts at the top left corner and goes clockwise. Its corners come from global.css. */}
+        <svg class="btn-motion-outline" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="100" /></svg>
+        {!cell && (
+          <span class="btn-motion-arrow" aria-hidden="true">
+            <Icon name="arrow-right" class="size-full" />
+          </span>
+        )}
+      </Fragment>
+    ) : (
+      <span><slot /></span>
+    )
+  }
+  {
+    cell && (
+      <span class="btn-cell btn-motion-icon" aria-hidden="true">
+        <span class="arrow-motion">
+          <Icon name={icon ?? 'arrow-right'} />
+          <Icon name={icon ?? 'arrow-right'} />
+        </span>
+      </span>
+    )
+  }
+</a>

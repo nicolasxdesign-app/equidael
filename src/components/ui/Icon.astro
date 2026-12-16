@@ -1,0 +1,31 @@
+---
+// Icons from Phosphor (@phosphor-icons/core, MIT), inlined as SVG so they take currentColor and need no request. Any
+// Phosphor name works (https://phosphoricons.com: phone, map-pin, clock, arrow-right …), in the site's weight
+// (interaction.icons in src/design.ts, src/lib/icons.ts); `weight` overrides it for one icon. One set per site: an
+// icon from a BYQ component becomes its Phosphor equivalent here (CLAUDE.md, "Iconen").
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { iconWeight, type IconWeight } from '../../lib/icons';
+
+/** A Phosphor icon name, e.g. 'arrow-right' or 'map-pin'. */
+export type IconName = string;
+
+interface Props {
+  name: IconName;
+  class?: string;
+  /** Another weight for this one icon (a check that must read bold); the site's weight by default. */
+  weight?: IconWeight;
+}
+
+const { name, class: className = 'size-5', weight = iconWeight() } = Astro.props;
+const file = weight === 'regular' ? `${name}.svg` : `${name}-${weight}.svg`;
+let source: string;
+try {
+  source = readFileSync(createRequire(import.meta.url).resolve(`@phosphor-icons/core/assets/${weight}/${file}`), 'utf8');
+} catch {
+  throw new Error(`Icon "${name}" does not exist in Phosphor (${weight}): look up the name on https://phosphoricons.com`);
+}
+const svg = source.replace('<svg ', `<svg aria-hidden="true" focusable="false" class="${className}" `);
+---
+
+<Fragment set:html={svg} />

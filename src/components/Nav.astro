@@ -1,0 +1,249 @@
+---
+// Nav — the Basis nav: floating sticky bar: name/logo · up to four links · one accent CTA.
+// Next level sites get their own nav, chosen per client from BYQ like the hero (CLAUDE.md, "Navigatie"); they reuse
+// lib/nav.ts (data) and scripts/menu.ts (phone menu behaviour), so only the markup is new.
+// Phones and tablets (below md, 991 px): the name or logo and the menu button only; the CTA sits in the menu, full
+// width under the links (docs/smaak.md, 2026-10-21).
+// Mobile menu adapted from BYQ "Fixed Navigation with Mobile Menu" (hollow-navigation-bar-1): the bar grows
+// open into a panel with large links, the page behind it dims. Motion is off under prefers-reduced-motion.
+// Links and CTA come from site.config.ts. Shows the logo (src/assets/logo/logo.svg through ui/Logo.astro; set its
+// height here), or site.shortName (or site.name) until that file exists; between 991 and 1280 px the CTA shows
+// cta.shortLabel, when there is one.
+// Multilingual (site.config.ts → languages): links, CTA and labels follow the page's language, and a language switch
+// (NL · FR …) sits after the links and at the bottom of the phone menu. It points to the same page in the other
+// language when that page exists, otherwise to that language's home page.
+import Logo from './ui/Logo.astro';
+import { navModel } from '../lib/nav';
+
+interface Props {
+  /** Hide the CTA on the page it points to. */
+  cta?: boolean;
+}
+
+const { cta = true } = Astro.props;
+const { site, ui, home, name, links, whatsapp, languages: languageLinks } = navModel(Astro.url);
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+// Opening and closing (CLAUDE.md, "Navigatie"): the panel opens with a soft landing, the links follow one by one;
+// closing is quicker, the links go first and together, so nothing lingers. Classes without group-data-open: are the
+// closing; the ones with it, the opening (a transition takes the timing of the state it goes to).
+const motion =
+  'duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] group-data-open:duration-500 group-data-open:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none';
+const backdropMotion = 'duration-300 ease-out motion-reduce:transition-none';
+const linkMotion =
+  'duration-150 ease-out group-data-open:duration-500 group-data-open:ease-[cubic-bezier(0.16,1,0.3,1)] group-data-open:[transition-delay:calc(90ms+var(--i)*45ms)] motion-reduce:transition-none';
+---
+
+<div
+  class:list={[
+    'pointer-events-none fixed inset-0 z-40 bg-ink/30 opacity-0 backdrop-blur-[2px] transition-opacity md:hidden',
+    backdropMotion,
+  ]}
+  data-menu-backdrop="nav-menu"
+>
+</div>
+
+<header class="group fixed inset-x-0 top-4 z-50 px-5 max-[360px]:px-3" data-menu-root>
+  <nav
+    class="mx-auto max-w-full rounded-small border border-ink/8 bg-canvas p-2 shadow-float max-[360px]:p-1.5 md:w-fit"
+    aria-label={ui.navLabel}
+  >
+    <div class="flex items-center gap-3 max-[360px]:gap-2 md:gap-9">
+      <a
+        href={home}
+        class:list={['flex min-h-11 min-w-0 items-center rounded-[4px] px-2 text-body-lg leading-body-lg font-bold whitespace-nowrap', focusRing]}
+        aria-label={`${site.name}, ${ui.toHome}`}
+      >
+        <Logo class="h-8 w-auto">
+          <span class="truncate">{name}</span>
+        </Logo>
+      </a>
+
+      <ul class="hidden items-center gap-6 md:flex">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={link.current ? 'page' : undefined}
+                class:list={[
+                  'ui-label rounded-[4px] underline decoration-transparent decoration-2 underline-offset-8 transition-[text-decoration-color] duration-(--duration-interaction) ease-(--easing-interaction) hover:decoration-ink/30 aria-[current=page]:font-bold aria-[current=page]:decoration-ink',
+                  focusRing,
+                ]}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        languageLinks.length > 0 && (
+          <ul class="hidden items-center gap-1 md:flex" aria-label={ui.languages}>
+            {languageLinks.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  hreflang={item.htmlLang}
+                  lang={item.htmlLang}
+                  aria-current={item.current ? 'true' : undefined}
+                  title={item.name}
+                  class:list={[
+                    'ui-label flex min-h-11 min-w-11 items-center justify-center rounded-[4px] font-medium uppercase text-ink-muted hover:text-ink aria-[current=true]:font-bold aria-[current=true]:text-ink',
+                    focusRing,
+                  ]}
+                >
+                  <span aria-hidden="true">{item.lang}</span>
+                  <span class="sr-only">{item.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <div class="ml-auto flex shrink-0 items-center gap-2 max-[360px]:gap-1 md:ml-0">
+        {
+          cta && (
+            <a
+              href={site.cta.href}
+              class:list={[
+                'ui-button hidden h-12 items-center rounded-(--ui-radius) bg-accent px-5 whitespace-nowrap text-on-accent transition-colors duration-(--duration-interaction) ease-(--easing-interaction) hover:bg-[color-mix(in_srgb,var(--color-accent),black_8%)] active:bg-[color-mix(in_srgb,var(--color-accent),black_12%)] md:flex',
+                focusRing,
+              ]}
+            >
+              {site.cta.shortLabel ? (
+                <>
+                  <span class="min-[1280px]:hidden" aria-hidden="true">{site.cta.shortLabel}</span>
+                  <span class="max-[1279px]:sr-only">{site.cta.label}</span>
+                </>
+              ) : (
+                site.cta.label
+              )}
+            </a>
+          )
+        }
+
+        <button
+          type="button"
+          class:list={[
+            'relative flex size-11 items-center justify-center rounded-small transition-colors duration-(--duration-interaction) ease-(--easing-interaction) hover:bg-surface md:hidden',
+            focusRing,
+          ]}
+          aria-expanded="false"
+          aria-controls="nav-menu"
+          aria-label={ui.menuOpen}
+          data-label-open={ui.menuOpen}
+          data-label-close={ui.menuClose}
+          data-menu-toggle
+        >
+          <!-- Two bars that rotate into a cross. 8px apart (a whole number of pixels): at 7px or 10.5px one of the
+               two lands differently on the pixel grid and looks thinner on some screens. -->
+          <span
+            class:list={[
+              'absolute h-[1.5px] w-5 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none -translate-y-1 group-data-open:translate-y-0 group-data-open:rotate-45',
+              motion,
+            ]}
+            aria-hidden="true"></span>
+          <span
+            class:list={[
+              'absolute h-[1.5px] w-5 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none translate-y-1 group-data-open:translate-y-0 group-data-open:-rotate-45',
+              motion,
+            ]}
+            aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Height animates from 0fr to 1fr, so the panel opens smoothly without measuring it. -->
+    <div
+      id="nav-menu"
+      class:list={['grid grid-rows-[0fr] transition-[grid-template-rows] group-data-open:grid-rows-[1fr] md:hidden', motion]}
+      inert
+    >
+      <div class="overflow-hidden">
+        <ul class="mx-1 mt-2 mb-1 flex flex-col border-t border-ink/8 pt-4 pb-2">
+          {
+            links.map((link, index) => (
+              <li
+                class:list={[
+                  'translate-y-2 opacity-0 transition-[opacity,translate] group-data-open:translate-y-0 group-data-open:opacity-100',
+                  linkMotion,
+                ]}
+                style={`--i: ${index}`}
+              >
+                <a
+                  href={link.href}
+                  aria-current={link.current ? 'page' : undefined}
+                  class:list={[
+                    'flex min-h-12 items-center rounded-small px-3 text-[28px] leading-heading-sm font-medium tracking-(--tracking-heading-lg) transition-opacity duration-(--duration-interaction) ease-(--easing-interaction) hover:opacity-70 aria-[current=page]:font-bold',
+                    focusRing,
+                  ]}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          cta && (
+            <div
+              class:list={[
+                'mx-1 mb-3 translate-y-2 opacity-0 transition-[opacity,translate] group-data-open:translate-y-0 group-data-open:opacity-100',
+                linkMotion,
+              ]}
+              style={`--i: ${links.length}`}
+            >
+              <a
+                href={site.cta.href}
+                class:list={[
+                  'ui-button flex h-12 w-full items-center justify-center rounded-(--ui-radius) bg-accent px-5 text-center text-on-accent transition-colors duration-(--duration-interaction) ease-(--easing-interaction) hover:bg-[color-mix(in_srgb,var(--color-accent),black_8%)] active:bg-[color-mix(in_srgb,var(--color-accent),black_12%)]',
+                  focusRing,
+                ]}
+              >
+                {site.cta.label}
+              </a>
+            </div>
+          )
+        }
+        {
+          whatsapp && (
+            <a
+              href={whatsapp.href}
+              class:list={['mx-1 mb-2 flex min-h-11 items-center border-t border-ink/8 px-3 pt-3 text-body leading-body underline decoration-ink/30 underline-offset-4', focusRing]}
+            >
+              {whatsapp.label}
+            </a>
+          )
+        }
+        {
+          languageLinks.length > 0 && (
+            <ul class="mx-1 mb-2 flex gap-2 border-t border-ink/8 px-2 pt-3" aria-label={ui.languages}>
+              {languageLinks.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    hreflang={item.htmlLang}
+                    lang={item.htmlLang}
+                    aria-current={item.current ? 'true' : undefined}
+                    class:list={['ui-label flex min-h-11 items-center rounded-small px-3 aria-[current=true]:font-bold', focusRing]}
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script>
+  import { initMenus } from '../scripts/menu';
+
+  initMenus();
+</script>

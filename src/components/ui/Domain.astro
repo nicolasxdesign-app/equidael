@@ -1,0 +1,71 @@
+---
+// Domain — a domain name in a heading, such as “bakkerijvos.be” on /voorstel. A domain has nowhere to break, so a long
+// one in large type ran off the screen. Here it stays whole: it moves to the next line as one piece when it does not
+// fit after the words before it, and alone on a line it shrinks until it fits, never larger than the text around it
+// and never below --text-body-sm. Only past that does it break, anywhere and without a hyphen (a hyphen would read as
+// part of the domain). Not at its dot either: a <wbr> splits the text and costs the kerning around the dot, so even a
+// short domain would come out wider.
+// How: a hidden copy at full size gives the grid's one column the domain's natural width; the visible copy sits in a
+// container of that width and takes font size × room ÷ natural width (tan(atan2()) divides two lengths), so it fits
+// in any font. The room is the width of the nearest container: give the heading `@container`, and in a flex column
+// `self-stretch` too (a container is not sized by its content, so it would shrink to nothing).
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<span class="domain">
+  <span class="domain-box"><span class="domain-text">{name}</span></span>
+  <span class="domain-measure" aria-hidden="true" data-name={name}></span>
+</span>
+
+<style>
+  @property --domain-room {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  /* Never wider than its line, while its one column keeps the width of the hidden copy: clipped. The padding, which
+     the margin takes back, keeps letters that reach past their own width (a slanted j or l, a round e) uncut. */
+  .domain {
+    --domain-room: 100cqi;
+    display: inline-grid;
+    grid-template-columns: max-content;
+    max-width: calc(var(--domain-room) + 0.4em);
+    padding-inline: 0.2em;
+    margin-inline: -0.2em;
+    overflow-x: clip;
+    hyphens: none;
+  }
+
+  .domain > * {
+    grid-area: 1 / 1;
+  }
+
+  .domain-box {
+    container-type: inline-size;
+  }
+
+  /* 0.98: slack for rounding, and for letter-spacing, which keeps its size when the font gets smaller. */
+  .domain-text {
+    display: block;
+    max-width: var(--domain-room);
+    overflow-wrap: anywhere;
+    font-size: clamp(min(var(--text-body-sm), 1em), 1em * tan(atan2(0.98 * var(--domain-room), 100cqi)), 1em);
+  }
+
+  /* Generated text, so the heading holds the domain once (search engines, copy and paste). */
+  .domain-measure {
+    block-size: 0;
+    overflow: clip;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+
+  .domain-measure::before {
+    content: attr(data-name);
+  }
+</style>

@@ -1,0 +1,161 @@
+---
+// Process — how something runs, in three to five steps on a timeline rail: the client's werkwijze, or on /voorstel
+// the road from demo to live site. Taken from the JT Tuinen demo.
+// Structure from BYQ "Numbered Process Steps Timeline" (kelvin-process-1): two-tone H2 (muted lead-in, full
+// ending), a hairline rail whose fill scales in from the left (1.2s) with a node per step, then the steps as columns
+// that fade up 100ms apart; 2 columns on tablet (rail and nodes hidden, top borders instead), 1 on phones.
+// Changed: light canvas, no eyebrow and no dot (house rules), tabular numbers in the site font instead of a mono
+// face, nodes fill in the accent colour as the rail reaches them. Static end state under reduced motion. The columns
+// on the rail need room for the titles: from md they only come when each one gets about 21 characters of the titles'
+// font (ch, the width of its zero) next to the gaps, so a wide font keeps the tablet layout longer instead of running
+// a title such as “Kennismaking” into the next step. Why 21ch for 15 characters: ch is read on the container, at
+// 16 px, while a title is set at 32 px, so a character of a title is worth about two of those. With 15ch the columns
+// came at 180 px and a single long word stuck 118 px out of its column (2026-10-23). A title still follows its column
+// (self-stretch: without it a flex column gives it the width of its longest word, however narrow the column) and from
+// twelve letters it may hyphenate, so a compound such as “Onderhoudscontract” breaks instead of running on, while a
+// title of several words keeps breaking at its spaces.
+import Domain from '../ui/Domain.astro';
+
+interface Step {
+  title: string;
+  text: string;
+}
+
+interface Props {
+  /** Muted first part of the heading, e.g. 'Van demo'. */
+  lead: string;
+  /** The rest of the heading, e.g. 'tot online.' */
+  heading: string;
+  steps: Step[];
+  id?: string;
+}
+
+// A domain in a title (“Live op bakkerijvos.be”) is set with ui/Domain.astro, so a long one fits its column instead of
+// running out of it; such a title is the container Domain measures, stretched to its column. In the text, a word too
+// long for the column (a domain again) breaks instead of sticking out. Splitting a title around its domains puts them
+// on the odd indexes.
+const domains = /((?:[\p{L}\d-]+\.)+\p{L}{2,})/u;
+
+const { lead, heading, steps, id = 'werkwijze' } = Astro.props;
+// The layout on the rail: md, and a container (the list with its rail, in the titles' font) of four or three columns
+// of 15ch plus the 3rem gaps between them. Full class names, so Tailwind finds them.
+const onRail =
+  steps.length >= 4
+    ? {
+        list: 'md:@min-[calc(84ch_+_9rem)]:grid-cols-4',
+        mark: 'md:@min-[calc(84ch_+_9rem)]:block',
+        step: 'md:@min-[calc(84ch_+_9rem)]:border-t-0 md:@min-[calc(84ch_+_9rem)]:pt-10',
+      }
+    : {
+        list: 'md:@min-[calc(63ch_+_6rem)]:grid-cols-3',
+        mark: 'md:@min-[calc(63ch_+_6rem)]:block',
+        step: 'md:@min-[calc(63ch_+_6rem)]:border-t-0 md:@min-[calc(63ch_+_6rem)]:pt-10',
+      };
+---
+
+<section class="section-y bg-canvas" aria-labelledby={`${id}-title`} data-process>
+  <div class="wrap">
+    <h2
+      id={`${id}-title`}
+      class="mb-16 text-balance max-w-[20ch] text-[36px] leading-heading-lg font-bold tracking-(--tracking-heading-lg) sm:mb-20 sm:text-heading-lg"
+      data-entrance
+    >
+      <span class="text-ink-muted">{lead}</span>{' '}
+      {heading}
+    </h2>
+
+    <div class="@container relative font-display">
+      <div class:list={['absolute top-[6px] right-0 left-0 hidden h-px overflow-hidden bg-ink/12', onRail.mark]} aria-hidden="true">
+        <div class="process-fill absolute inset-0 bg-ink"></div>
+      </div>
+
+      <ol class:list={['relative grid grid-cols-1 gap-12 font-sans sm:grid-cols-2', onRail.list]}>
+        {
+          steps.map((step, index) => (
+            <li
+              class:list={['process-step relative flex flex-col items-start gap-4 border-t border-ink/12 pt-8', onRail.step]}
+              style={`--step-delay: ${index * 100}ms; --node-delay: ${150 + index * 300}ms`}
+            >
+              <span
+                class:list={['process-node absolute top-0 left-0 hidden size-[13px] rounded-full border border-ink/25 bg-canvas', onRail.mark]}
+                aria-hidden="true"
+              />
+              <span class="text-[clamp(2.5rem,2rem+1.5vw,3.5rem)] leading-none font-medium tracking-[-0.03em] text-ink-muted tabular-nums" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3
+                class:list={[
+                  'self-stretch hyphens-auto [hyphenate-limit-chars:12_6_4] break-words text-[26px] leading-[1.1] font-bold tracking-[-0.02em] sm:text-[32px]',
+                  domains.test(step.title) && '@container',
+                ]}
+              >
+                {step.title.split(domains).map((part, i) => (i % 2 ? <Domain name={part} /> : part))}
+              </h3>
+              <p class="max-w-[30ch] [overflow-wrap:anywhere] text-body-lg leading-lead text-ink-muted">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .process-fill {
+      transform-origin: 0 0;
+      transform: scaleX(0);
+      transition: transform 1200ms ease-out;
+    }
+
+    :global(.js) .process-step {
+      opacity: 0;
+      transform: translateY(2rem);
+      transition:
+        opacity 700ms ease-out var(--step-delay),
+        transform 700ms ease-out var(--step-delay);
+    }
+
+    :global(.js) .process-node {
+      transition:
+        background-color 300ms ease-out var(--node-delay),
+        border-color 300ms ease-out var(--node-delay);
+    }
+  }
+
+  .is-line-visible .process-fill {
+    transform: scaleX(1);
+  }
+
+  .process-step.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .is-line-visible .process-node {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-process]').forEach((section) => {
+    const rail = section.querySelector<HTMLElement>('.process-fill')?.parentElement;
+    const steps = section.querySelectorAll<HTMLElement>('.process-step');
+
+    const once = (target: Element, threshold: number, run: () => void) => {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          run();
+        },
+        { threshold },
+      );
+      observer.observe(target);
+    };
+
+    if (rail) once(rail, 0.1, () => section.classList.add('is-line-visible'));
+    steps.forEach((step) => once(step, 0.15, () => step.classList.add('is-visible')));
+  });
+</script>

@@ -1,0 +1,13 @@
+---
+// ExampleLabel — pill above a section whose content is an example, only while site.demo is true.
+// Dashed, so it reads as unfinished next to the solid hero pill. Renders nothing on the real site.
+import { site } from '../site.config';
+---
+
+{
+  site.demo && (
+    <p class="self-start rounded-full border border-dashed border-ink/40 px-3 py-1.5 text-caption leading-caption font-medium tracking-(--tracking-caption) text-ink-muted uppercase">
+      Voorbeeld · samen met u in te vullen
+    </p>
+  )
+}

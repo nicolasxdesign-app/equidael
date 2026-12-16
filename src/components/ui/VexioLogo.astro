@@ -1,0 +1,20 @@
+---
+// Vexio's logo (from vexio-website), inlined for the proposal page and the demo badge: the red mark keeps its
+// colour, the wordmark follows `color`. Leaves together with /voorstel when the client signs.
+import logo from '../../assets/voorstel/vexio-logo.svg?raw';
+
+interface Props {
+  class?: string;
+  /** Only the red square mark, without the wordmark. */
+  markOnly?: boolean;
+}
+
+const { class: className = 'h-7 w-auto', markOnly = false } = Astro.props;
+let svg = logo
+  .replace(/ width="\d+" height="\d+"/, '')
+  .replace(/fill="#3D3D3D"/g, 'fill="currentColor"')
+  .replace('<svg ', `<svg class="${className}" aria-hidden="true" focusable="false" `);
+if (markOnly) svg = svg.replace('viewBox="0 0 94 32"', 'viewBox="0 0 32 32"');
+---
+
+<Fragment set:html={svg} />

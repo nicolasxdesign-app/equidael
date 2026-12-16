@@ -1,0 +1,18 @@
+# Prices of the business, for a price list on the site, structured data (makesOffer, priceRange) and llms.txt.
+# One entry per price; change a price here and every place follows. Empty list = no prices anywhere.
+# Only prices the business itself publishes or confirms: an outdated price in an AI answer costs trust.
+#
+# - id: herenkapsel           # unique, lowercase
+#   naam: Herenkapsel
+#   prijs: 28                 # in euro, a number
+#   vanaf: false              # true = "vanaf €28" (a starting price)
+#   eenheid: ''               # e.g. 'per uur', 'per m²'; empty = one price
+#   omschrijving: Wassen, knippen en stylen.
+#   groep: Knippen            # optional, to group the list on the site
+#   btwInbegrepen: true       # false for prices excluding VAT (business clients)
+#   product: false            # true for goods (a cut of meat, a bottle of wine) instead of a service
+#
+# A `product: true` entry can also carry `image` (a photo, resolved with getImage()) and `merk` (the brand, when
+# that is a known fact — usually the business's own name) for its structured data (src/lib/structured-data.ts).
+# This YAML file and loader do not build those; only a price list a page writes itself in code does.
+[]

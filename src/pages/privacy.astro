@@ -1,0 +1,146 @@
+---
+// Privacy policy template for a client site. The client is responsible for the data (controller);
+// Vexio builds and manages the site and forwards form messages (processor — needs a processor agreement).
+// Matches how the starter works: Vexio Forms (Cloudflare + Resend), Turnstile, cookieless Cloudflare Web Analytics,
+// self-hosted fonts. Without a form (site.contact 'phone') the form, Vexio Forms and Turnstile are left out.
+// Online booking (site.booking) and WhatsApp (site.whatsapp) are added by themselves; the phone only when the site
+// shows a number (site.phone), Resend only once Vexio Forms sends the form (site.formId). Cloudflare and Resend are
+// American: the transfer and its safeguard are in section 6 (both certified under the EU-U.S. Data Privacy Framework,
+// with the Commission's standard contractual clauses as fallback; checked 2026-11-08 on their trust pages).
+// Adjust when the client's site does more (newsletter, other tools),
+// and set `updated` to the date of the last change.
+import Legal from '../layouts/Legal.astro';
+import { site } from '../site.config';
+
+const hasForm = site.contact === 'form';
+const hasEmail = Boolean(site.email);
+const hasPhone = Boolean(site.phone.label);
+// The form only goes through Vexio Forms (Cloudflare + Resend) with a formId; without one it opens the mail program.
+const viaForms = hasForm && Boolean(site.formId);
+// 'a, b of c': the ways a visitor can reach the business on this site.
+const either = (parts: (string | false)[]) => parts.filter(Boolean).join(', ').replace(/, ([^,]+)$/, ' of $1');
+const channels = either([hasForm && 'via het contactformulier', hasEmail && 'per e-mail', site.whatsapp && 'via WhatsApp', hasPhone && 'telefonisch']);
+const booking = site.booking?.url ? site.booking.provider || 'een dienst voor online afspraken' : '';
+const formProcessing = viaForms
+  ? 'Berichten via het contactformulier worden door Vexio doorgestuurd via Cloudflare en de e-maildienst Resend.'
+  : hasForm
+    ? 'Het contactformulier opent uw eigen mailprogramma: uw bericht komt als gewone e-mail bij ons toe.'
+    : `Deze website heeft geen contactformulier: wat u ons ${either([hasEmail && 'mailt', hasPhone && 'vertelt aan de telefoon'])}, komt rechtstreeks bij ons terecht.`;
+---
+
+<Legal
+  title="Privacyverklaring"
+  description={`Hoe ${site.name} omgaat met de gegevens die u ${channels} doorgeeft.`}
+  updated="TODO datum"
+>
+  <h2>1. Wie zijn wij</h2>
+  <p>
+    Deze website is van {site.legalName || site.name}, {site.address.street}, {site.address.postalCode}{' '}
+    {site.address.city}{site.companyNumber && `, ondernemingsnummer ${site.companyNumber}`}. Wij zijn verantwoordelijk voor de verwerking van uw persoonsgegevens
+    zoals beschreven op deze pagina.
+  </p>
+  <p>
+    {/* One line: a line break between these expressions would put a space before the full stop. */}
+    Vragen over uw gegevens?{' '}{hasEmail && <Fragment>Mail naar <a href={`mailto:${site.email}`}>{site.email}</a></Fragment>}{hasEmail && hasPhone && ' of bel '}{!hasEmail && hasPhone && 'Bel '}{hasPhone && <a href={site.phone.href}>{site.phone.label}</a>}.
+  </p>
+
+  <h2>2. Welke gegevens we verwerken</h2>
+  <p><strong>Als u contact opneemt</strong> {channels}:</p>
+  <ul>
+    <li>uw naam;</li>
+    {(hasForm || hasEmail) && <li>uw e-mailadres;</li>}
+    <li>uw telefoonnummer, als u dat opgeeft;</li>
+    <li>de inhoud van uw bericht.</li>
+  </ul>
+  {
+    booking && (
+      <p>
+        <strong>Als u online een afspraak maakt</strong> via {booking}: uw naam, uw contactgegevens, het moment dat u
+        kiest en wat u erbij vermeldt.
+      </p>
+    )
+  }
+
+  <h2>3. Waarvoor we ze gebruiken</h2>
+  <ul>
+    <li>Om uw vraag te beantwoorden.</li>
+    <li>Om een afspraak, bestelling of opdracht met u af te handelen, als u daarom vraagt.</li>
+    <li>Om te voldoen aan wettelijke verplichtingen, zoals onze boekhouding.</li>
+  </ul>
+  <p>We gebruiken uw gegevens niet voor reclame en we verkopen ze nooit.</p>
+
+  <h2>4. Op welke grond</h2>
+  <p>
+    We verwerken uw gegevens omdat u ons zelf contacteert en een antwoord verwacht, omdat ze nodig zijn om een
+    overeenkomst met u te sluiten of uit te voeren, of omdat de wet ons verplicht ze bij te houden.
+  </p>
+
+  <h2>5. Hoe lang we ze bewaren</h2>
+  <p>
+    Gegevens van een vraag bewaren we niet langer dan nodig om die af te handelen. Gegevens die we voor de boekhouding
+    nodig hebben, bewaren we zolang de wet dat vraagt.
+  </p>
+
+  <h2>6. Wie ze kan zien</h2>
+  <p>
+    Uw gegevens blijven bij ons. We delen ze enkel met partijen die we nodig hebben om ons werk te doen. Deze website
+    wordt gebouwd en beheerd door Vexio (Avelgem) en draait bij Cloudflare. {formProcessing}{booking && ` Online afspraken lopen via ${booking}, dat ze voor ons bewaart.`} Al deze partijen mogen uw
+    gegevens alleen daarvoor gebruiken.
+  </p>
+  <p>
+    {viaForms ? 'Cloudflare en Resend zijn Amerikaanse bedrijven' : 'Cloudflare is een Amerikaans bedrijf'}, dus uw gegevens kunnen
+    ook buiten de Europese Unie verwerkt worden. Ze blijven daar beschermd: {viaForms ? 'beide zijn' : 'het is'} gecertificeerd
+    onder het EU-U.S. Data Privacy Framework, dat de Europese Commissie in 2023 erkende als een passend
+    beschermingsniveau, en daarnaast gelden de standaardcontractbepalingen van de Europese Commissie.
+  </p>
+  {
+    site.whatsapp && (
+      <p>
+        Stuurt u ons een bericht via WhatsApp, dan loopt dat via WhatsApp (Meta). Wat WhatsApp zelf met uw gegevens
+        doet, staat in het privacybeleid van WhatsApp. Gebruikt u dat liever niet, {either([hasPhone && 'bel', hasEmail && 'mail'])} ons dan.
+      </p>
+    )
+  }
+
+  <h2>7. Cookies</h2>
+  <p>
+    Deze website plaatst geen cookies om u te volgen en gebruikt geen advertentiediensten. Het lettertype staat op
+    onze eigen server, zodat uw bezoek niet via een externe dienst loopt.
+  </p>
+  <p>
+    Om te zien hoeveel mensen de website bezoeken en welke pagina’s ze bekijken, gebruiken we Cloudflare Web
+    Analytics. Dat werkt zonder cookies en zonder u over verschillende websites heen te volgen. We zien enkel
+    samengetelde cijfers, zoals het aantal bezoeken, de bekeken pagina’s, de website waarvan u kwam en het soort
+    toestel, nooit wie u bent.
+  </p>
+  {
+    hasForm && site.turnstileSiteKey && (
+      <p>
+        Om spam via het contactformulier tegen te houden, gebruiken we Cloudflare Turnstile. Die dienst controleert aan
+        de hand van technische gegevens van uw browser of het formulier door een mens wordt ingevuld. Die gegevens
+        worden alleen daarvoor gebruikt, niet voor reclame.
+      </p>
+    )
+  }
+
+  <h2>8. Uw rechten</h2>
+  <p>
+    U mag altijd vragen welke gegevens we van u hebben, ze laten verbeteren of verwijderen, de verwerking laten
+    beperken, er bezwaar tegen maken of ze in een gangbaar formaat opvragen.{' '}
+    {hasEmail || !hasPhone ? <Fragment>Stuur daarvoor een mail naar <a href={`mailto:${site.email}`}>{site.email}</a>.</Fragment> : <Fragment>Bel daarvoor <a href={site.phone.href}>{site.phone.label}</a>.</Fragment>}
+  </p>
+  <p>
+    Bent u niet tevreden over hoe we met uw gegevens omgaan, dan kunt u een klacht indienen bij de
+    Gegevensbeschermingsautoriteit, Drukpersstraat 35, 1000 Brussel,{' '}
+    <a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank" rel="noopener">gegevensbeschermingsautoriteit.be</a>.
+  </p>
+
+  <h2>9. Beveiliging</h2>
+  <p>We nemen passende maatregelen om uw gegevens te beschermen tegen verlies en misbruik.</p>
+
+  <h2>10. Wijzigingen</h2>
+  <p>
+    Als we deze privacyverklaring aanpassen, staat de nieuwe versie op deze pagina met de datum van de laatste wijziging
+    bovenaan.
+  </p>
+</Legal>

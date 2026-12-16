@@ -1,0 +1,20 @@
+/* Self-hosted fonts, WOFF2 only, written by npm run font (tools/font.mjs): never load them from Google or any other
+   CDN (privacy). Satoshi (text, Fontshare, ITF Free Font License).
+   Base.astro preloads the faces marked "preload"; og/og-image.html and npm run icons read this file too. */
+
+/* preload */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-VariableItalic.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
