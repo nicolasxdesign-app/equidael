@@ -14,7 +14,7 @@
 <head>
 <meta charset="utf-8">
 <style>
-  :root { --photo: url("../src/assets/TODO-foto.jpg"); --photo-position: center; }
+  :root { --photo: url("../src/assets/foto/hero-schimmel.jpg"); --photo-position: 38% 60%; }
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
   body { display: grid; grid-template-columns: 640px 560px; font-family: var(--font-sans); background: var(--color-canvas); color: var(--color-ink); }
   /* The copy on the left from x=64, the photo 560 px on the right. Facebook, LinkedIn, Messenger, iMessage, Slack
@@ -34,7 +34,9 @@
   .copy { display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 0 56px 0 64px; }
   .pill { display: none; align-self: flex-start; border: 2px dashed color-mix(in srgb, var(--color-ink) 30%, transparent); border-radius: 999px;
           padding: 8px 18px; font-size: 18px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-muted); }
-  h1 { margin: 0; font-family: var(--font-display); font-size: 72px; line-height: 1.02; letter-spacing: -.02em; font-weight: 700; }
+  h1 { margin: 0; font-family: var(--font-display); font-size: 76px; line-height: 1.02; letter-spacing: -.02em; font-weight: 400; }
+  h1 em { font-style: italic; color: var(--color-copper-heading); }
+  .woord { width: 300px; height: auto; display: block; }
   p { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 500; color: var(--color-ink-muted); }
   .demo .pill { display: inline-block; }
   .accent { color: var(--color-accent); }
@@ -63,8 +65,9 @@
   <div class="copy">
     <!-- Shown only in demo mode (see above). -->
     <span class="pill">Voorstel van Vexio</span>
-    <h1>Naam van de <span class="accent">zaak</span></h1>
-    <p>Eén zin: wat de zaak doet en waar</p>
+    <img class="woord" src="../src/assets/logo/wordmark.svg" alt="Equidael">
+    <h1>Een paard als <em>één geheel.</em></h1>
+    <p>Myofasciale release therapie voor paarden, aan huis. Charlotte Vanlerberghe, Bellegem.</p>
   </div>
   <div class="photo"></div>
 </body>
