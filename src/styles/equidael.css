@@ -187,6 +187,7 @@ a { color: inherit; }
 
 /* ---------- 7 · over ---------- */
 .over { background: var(--color-surface); }
+.over .chip { background: var(--color-canvas); } /* op salie viel de salie chip weg (Nicolas, 16-12-2026) */
 .over-rij { display: grid; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
 @media (min-width: 900px) { .over-rij { grid-template-columns: 0.9fr 1.1fr; } }
 .over-foto { margin: 0; border-radius: var(--radius-cards); overflow: hidden; aspect-ratio: 3 / 2; }
