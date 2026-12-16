@@ -68,7 +68,7 @@ export const site = {
    *  site. Link previews (og:url, og:image) point here, so a shared link shows its picture in WhatsApp and Facebook,
    *  as a demo does with demoUrl. Canonical, robots.txt, the sitemap and structured data keep `url`.
    *  Empty = `url` everywhere: empty it at go-live, once the domain points to this site. */
-  previewUrl: 'https://equidael.pages.dev' as string,
+  previewUrl: '' as string,
   /** One or two sentences: what the business does and where. Used for Google and link previews. */
   description: 'Myofasciale release therapie voor paarden, aan huis, door Charlotte Vanlerberghe uit Bellegem. Met kennis, gevoel en aandacht voor beweging.',
   /** schema.org type: 'Restaurant', 'Dentist', 'HomeAndConstructionBusiness', 'Store', … or 'LocalBusiness'. */
