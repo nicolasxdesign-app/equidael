@@ -152,7 +152,9 @@ a { color: inherit; }
   .visie-mozaiek { grid-template-columns: repeat(12, 1fr); row-gap: 0; }
   .m1 { grid-column: 1 / span 5; }
   .m2 { grid-column: 8 / span 5; margin-top: 10rem; }
-  .m3 { grid-column: 3 / span 5; margin-top: -2rem; }
+  /* 5rem, not the prototype's -2rem: with Charlotte's longer text under Begrijpen the photo ran into it (Nicolas,
+     16-12-2026); the drift brings the cards up to about 25px closer while scrolling. */
+  .m3 { grid-column: 3 / span 5; margin-top: 5rem; }
 }
 
 /* ---------- 7 · over ---------- */
