@@ -82,10 +82,7 @@ a { color: inherit; }
 .nr { font: 500 0.8125rem/1 var(--font-sans); letter-spacing: 0.12em; color: var(--color-copper-heading); }
 .draad .nr { color: var(--color-copper-light); }
 .draad-stap .gedempt { color: var(--color-on-brand-muted); }
-.pijllink { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; justify-self: start; font-weight: 500; color: var(--color-copper-light); text-decoration: none; }
-.pijllink span { transition: transform 0.4s var(--ease-out-expo); }
-.pijllink:hover span, .pijllink:focus-visible span { transform: translateX(4px); }
-.draad .pijllink:focus-visible { outline-color: var(--color-copper-light); }
+.draad-knop { margin-top: 0.5rem; }
 .voorbehoud { font-size: 0.875rem; line-height: 1.55; color: var(--color-ink-muted); max-width: 40rem; padding-left: 1rem; border-left: 2px solid var(--color-copper); }
 .draad .voorbehoud { color: var(--color-on-brand-muted); border-left-color: var(--color-copper-light); }
 .draad-veld { position: relative; display: grid; gap: 2.75rem; padding-block: 0.5rem; }

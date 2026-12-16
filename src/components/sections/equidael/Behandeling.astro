@@ -5,9 +5,11 @@
 // the storyboard chosen by Nicolas (29-11-2026), with the wipe of BYQ "Nextwell Image & Gallery 1"
 // (nextwell-image-gallery-1). Smaller screens: not pinned, both steps under each other, the line follows the scroll.
 // The line is built in src/scripts/equidael.js, also without motion (then it stands complete).
+// The contact link is a secondary Button, with the same shape and hover as every other button (Nicolas,
+// 16-12-2026; it was a text link with its own arrow nudge).
 // Text: docx, with Charlotte's new sentence for 02 (08-12-2026) and "fasciaal systeem" (Nicolas, 08-12-2026).
 import { Image } from 'astro:assets';
-import Icon from '../../ui/Icon.astro';
+import Button from '../../ui/Button.astro';
 import hals from '../../../assets/foto/fascia-hals.jpg';
 import schouder from '../../../assets/foto/fascia-schouder.jpg';
 import achterhand from '../../../assets/foto/fascia-achterhand.jpg';
@@ -36,7 +38,7 @@ const details = [
             <h3><span class="nr">02</span> De behandeling</h3>
             <p>Myofasciale release is een manuele behandeltechniek waarbij met specifieke, gerichte handgrepen aandacht wordt besteed aan het fasciaal systeem.</p>
             <p class="gedempt">Door gerichte manuele technieken wordt gewerkt aan het verminderen van spanningen en bewegingsbeperkingen in het weefsel. Zo ondersteunen we de natuurlijke soepelheid en beweeglijkheid van het lichaam, met aandacht voor het comfort en het bewegingspatroon van het paard.</p>
-            <a class="pijllink" href={site.cta.href}><span class="link-motion">{site.cta.label}</span> <span class="arrow-motion size-5" aria-hidden="true"><Icon name="arrow-right" /><Icon name="arrow-right" /></span></a>
+            <Button href={site.cta.href} variant="secondary" tone="dark" class="draad-knop">{site.cta.label}</Button>
           </div>
         </div>
         <p class="voorbehoud">Myofasciale release is een aanvullende vorm van lichaamsgerichte ondersteuning en vervangt geen diergeneeskundig onderzoek of behandeling.</p>
