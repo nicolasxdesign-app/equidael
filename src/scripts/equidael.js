@@ -333,7 +333,8 @@
     taken.push(function (dt) {
       if (!L) return;
       var r = sec.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 1.5) return;
+      // ver buiten beeld: meteen de juiste stand, zodat de band na een snelle sprong nooit half open binnenkomt
+      if (r.bottom < -vh || r.top > vh * 1.5) { var doel = voortgang(); if (doel !== cur) { cur = doel; zet(cur); } return; }
       var n = smooth(cur, voortgang(), dt, 0.5);
       if (Math.abs(n - cur) < 1e-4) return;
       cur = n; zet(cur);
@@ -343,6 +344,11 @@
     var rz; window.addEventListener("resize", function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); });
     layout();
     cur = voortgang(); zet(cur); // bij laden midden in of voorbij de band: meteen de juiste stand
+    // rechtstreeks op /#contact: naar dezelfde plek als een klik, met de Q open (de browser zet het anker 180 px lager)
+    // (PageTransitions zet de pagina bij het binnenkomen zelf op het anker: daarna, twee beelden later)
+    if (location.hash === "#contact") window.addEventListener("load", function () {
+      requestAnimationFrame(function () { requestAnimationFrame(function () { window.scrollTo({ top: doelen.contact(), behavior: "instant" }); }); });
+    });
   })();
 
   var vorige = performance.now();

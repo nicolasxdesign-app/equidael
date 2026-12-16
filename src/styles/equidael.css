@@ -202,6 +202,8 @@ a { color: inherit; }
 .masker-podium { position: relative; min-height: 640px; height: 100vh; height: 100svh; overflow: hidden; color: var(--color-raised); display: grid; align-items: end; }
 .masker-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; z-index: 0; }
 .masker-podium::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(180deg, rgba(20, 26, 22, 0.3) 0%, rgba(20, 26, 22, 0.65) 40%, rgba(20, 26, 22, 0.85) 100%); opacity: var(--donker, 1); } /* >= 4,5:1 voor de band, ook het koperen weten? (QA 16-12-2026) */
+/* op gsm valt de kop in de staande uitsnede op de mist naast de schuur: daar donkerder en hoger (weten? 5,3:1 op 390, 5,0:1 op 320) */
+@media (max-width: 599px) { .masker-podium::after { background: linear-gradient(180deg, rgba(20, 26, 22, 0.45) 0%, rgba(20, 26, 22, 0.8) 35%, rgba(20, 26, 22, 0.85) 100%); } }
 .q-lens { position: absolute; inset: 0; z-index: 0; }
 .q-laag { display: none; }
 .q-ring, .q-staart { fill: none; stroke: var(--logo-copper, #BA8748); stroke-width: 70; stroke-dasharray: 1 1; }

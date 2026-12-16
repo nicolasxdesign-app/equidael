@@ -1,36 +1,44 @@
 ---
-// Contact band — through the Q of the wordmark into the meadow, then the contact details appear on the photo.
-// Motion from BYQ gem "Text Mask Zoom" (text-mask-zoom-01): a pinned stage (380vh), the page colour with the
-// wordmark cut out of it zooms into the hole of the Q (scrub 0.9), the photo comes through, then the band fades in
-// (src/scripts/equidael.js). Without JavaScript or with reduced motion: the photo with the band, nothing pinned.
+// Contact band — the copper line draws the Q of the wordmark, the Q opens as a lens onto the meadow, then the contact
+// details appear on the photo. Own code (QA 16-12-2026, Nicolas: "keep the idea, change the movement"): it replaces
+// the BYQ text mask zoom gem, which also runs on two other client sites. Nothing is pinned (Behandeling is the page's
+// one pinned section) and nothing zooms through the word: the line of the site's concept ("één lijn verbindt alles")
+// draws the Q's ring and tail, the other letters step back, and the Q's counter widens to the full band, its copper
+// rim with it. Driven by the scroll while the band comes into view (src/scripts/equidael.js, section 9), done when
+// the band's top reaches the top of the screen. Without JavaScript or with reduced motion: the photo with the band.
 // E-mail and WhatsApp are links with the site's underline and arrow, so they read as clickable (Nicolas, 16-12-2026).
 // Photo: the herd before the farm, "die moet als laatste achter dat woord" (Charlotte, 07-12-2026).
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Button from '../../ui/Button.astro';
 import Icon from '../../ui/Icon.astro';
 import foto from '../../../assets/foto/kudde-hoeve.jpg';
-import wordmark from '../../../assets/logo/wordmark.svg?url';
+import wordmarkSvg from '../../../assets/logo/wordmark.svg?raw';
 import { site } from '../../../site.config';
 import { whatsappHref } from '../../../lib/phone';
 
-// The same photo once more, as the view through the Q while diving (no second download: same file).
-const patrijs = await getImage({ src: foto, width: 1920, format: 'webp' });
+// The wordmark (6776 × 991): the first path is E, Q, U, I in copper, one glyph per absolute M; the second is DAEL in
+// green. The Q is drawn as a line here, so it is left out of the letters. Its geometry, in the same units: the ring
+// round 1299 / 495 with radius 450 (inner 415, outer 485), the tail from the centre to the lower right.
+const [copper = '', green = ''] = [...wordmarkSvg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((match) => match[1]);
+const glyphs = copper.split(/(?=M)/).map((part) => part.trim());
+const letters = glyphs.filter((_, index) => index !== 0).join(' '); // glyph 0 is the Q (x 814–1786)
+if (!letters || !green) throw new Error('ContactBand: wordmark.svg no longer has the two paths this band expects.');
 ---
 
-<section class="contact" id="contact" aria-labelledby="contact-titel" data-masker>
+<section class="contact" id="contact" aria-labelledby="contact-titel" data-masker data-q>
   <div class="masker-podium">
-    <Image class="masker-foto" src={foto} widths={[800, 1280, 1920]} sizes="100vw" format="webp" alt="Een kudde paarden galoppeert door het hoge gras voor een oude hoeve, in warm avondlicht" />
-    <svg class="masker-laag" aria-hidden="true" focusable="false">
-      <defs>
-        <filter id="zwart" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"></feColorMatrix></filter>
-        <mask id="woordmasker" maskUnits="userSpaceOnUse" x="0" y="0">
-          <rect class="m-rect" fill="#fff"></rect>
-          <image class="m-woord" href={wordmark} filter="url(#zwart)" preserveAspectRatio="none"></image>
-        </mask>
-      </defs>
-      <rect class="masker-vlak" mask="url(#woordmasker)"></rect>
+    <div class="q-lens">
+      <Image class="masker-foto" src={foto} widths={[800, 1280, 1920]} sizes="100vw" format="webp" alt="Een kudde paarden galoppeert door het hoge gras voor een oude hoeve, in warm avondlicht" />
+    </div>
+    <svg class="q-laag" viewBox="0 0 6776 991" aria-hidden="true" focusable="false">
+      <g class="q-letters" transform="translate(0,991) scale(0.1,-0.1)">
+        <path d={letters} fill="var(--logo-copper, #BA8748)"></path>
+        <path d={green} fill="var(--logo-green, #58634C)"></path>
+      </g>
+      <!-- the ring starts where the tail meets it (lower right) and runs round once -->
+      <circle class="q-ring" cx="1299" cy="495" r="450" pathLength="1" transform="rotate(45 1299 495)"></circle>
+      <line class="q-staart" x1="1288" y1="502" x2="1732" y2="962" pathLength="1"></line>
     </svg>
-    <img class="masker-patrijs" src={patrijs.src} alt="" width="1920" height={Math.round((1920 * foto.height) / foto.width)} aria-hidden="true" loading="lazy" decoding="async" />
     <div class="contact-band">
       <div class="binnen contact-rij">
         <h2 id="contact-titel">Graag meer <em>weten?</em></h2>
