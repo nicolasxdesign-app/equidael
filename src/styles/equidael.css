@@ -44,7 +44,8 @@ a { color: inherit; }
 .hero-inhoud { position: relative; z-index: 1; display: grid; gap: 2rem; padding: clamp(1.5rem, 1rem + 3vw, 3.5rem); align-items: end; }
 @media (min-width: 1000px) { .hero-inhoud { grid-template-columns: 1.6fr 1fr; } }
 .hero-kop { display: grid; gap: 1rem; justify-items: start; }
-.hero h1 { font-size: var(--text-display); line-height: 0.98; letter-spacing: -0.025em; max-width: 12ch; }
+/* op gsm hoogstens 10vw: met de token alleen raakte "als één geheel." op 390 px de rand (16-12-2026) */
+.hero h1 { font-size: min(var(--text-display), 10vw); line-height: 0.98; letter-spacing: -0.025em; max-width: 12ch; }
 .hero h1 em { font-style: italic; }
 .regel { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .regel > span { display: inline-block; }
@@ -77,7 +78,7 @@ a { color: inherit; }
 .draad-raster { display: grid; gap: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
 .draad-tekst { display: grid; gap: 1.25rem; align-content: center; max-width: 34rem; }
 .draad-tekst .chip { justify-self: start; }
-.draad-tekst h2 { font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.75rem); line-height: 1.02; }
+.draad-tekst h2 { font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.75rem); line-height: 1.02; margin-bottom: 1.25rem; } /* meer lucht tussen de kop en 01/02 */
 .draad-stappen { display: grid; gap: 2rem; }
 .draad-stap { display: grid; gap: 0.75rem; }
 .draad-stap { position: relative; align-content: start; }
@@ -109,7 +110,7 @@ a { color: inherit; }
   .draad .voorbehoud { padding: 0.85rem 1.1rem; font-size: 0.875rem; }
   .draad-tekst { gap: 0.85rem; }
   .draad-stap .gedempt { line-height: 1.55; font-size: 0.9375rem; }
-  .draad-tekst h2 { font-size: 2.5rem; }
+  .draad-tekst h2 { font-size: 2.5rem; margin-bottom: 0.75rem; }
   .js.beweeg .draad .draad-podium { padding-bottom: 1.5rem; }
 }
 .draad-veld { position: relative; display: grid; gap: 2.75rem; padding-block: 0.5rem; }
@@ -246,9 +247,8 @@ a { color: inherit; }
 .optioneel { color: var(--color-ink-muted); font-weight: 400; }
 .veld input, .veld textarea { font: inherit; color: var(--color-ink); background: var(--color-canvas); border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); padding: 0.75rem 0.9rem; min-height: 48px; width: 100%; }
 .veld textarea { resize: vertical; }
-/* onderlijn in ink-muted: de grens van het veld haalt zo 5,6:1 (WCAG 1.4.11, QA 16-12-2026); het vlak alleen was 1,11:1 */
-/* als achtergrond en niet als border-bottom: een rand volgt de ronde hoeken en krult aan de uiteinden op */
-.formsectie .veld input, .formsectie .veld textarea { background: linear-gradient(var(--color-ink-muted), var(--color-ink-muted)) bottom / 100% 1px no-repeat, var(--color-surface); border-color: transparent; border-radius: var(--radius-media); }
+/* enkel het vlak, zonder onderlijn: die paste niet (Nicolas, 16-12-2026); het label boven elk veld en de focusring dragen de herkenning */
+.formsectie .veld input, .formsectie .veld textarea { background: var(--color-surface); border-color: transparent; border-radius: var(--radius-media); }
 .formsectie .veld textarea { min-height: 11rem; }
 .veld input:focus-visible, .veld textarea:focus-visible { outline: 2px solid var(--color-copper-heading); outline-offset: 0; border-color: var(--color-copper-heading); }
 .formulier-voet { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
