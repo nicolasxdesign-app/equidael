@@ -808,8 +808,9 @@ een andere verwerking blijft open (vraag 15).
 
 - Het bolletje voor de chip/eyebrow is weg: CLAUDE.md verbiedt een streepje of bolletje voor een eyebrow.
 - De demo-onderdelen van de starter zijn verwijderd (voorstel, DemoBadge, Practical, Faq …), want dit is een klant.
-- Er is nog geen onderlijn of rand op de velden. Nicolas vond die eerder niet passend, maar een veld zonder zichtbare
-  rand haalt WCAG 1.4.11 (niet-tekstcontrast ≥ 3:1) mogelijk niet. QA kijkt dit na.
+- De velden hebben een onderlijn van 1px in `--color-ink-muted` (QA 16-12-2026, op vraag van Nicolas): het
+  saliegroene vlak alleen haalde 1,11:1 tegen het canvas, onder WCAG 1.4.11 (≥ 3:1). De lijn haalt 5,6:1 tegen het veld
+  en 6,2:1 tegen het canvas. Ze is een achtergrond, geen `border-bottom`: een rand volgt de ronde hoeken en krult op.
 - De fout- en bedanktoestand van het formulier is nieuwe tekst, in de je-vorm. Charlotte moet die goedkeuren.
 - Sterker verloop onder de tekst op de hero en de contactband, en de hero-tag als donkere chip in plaats van wit
   (QA 16-12-2026, op vraag van Nicolas): de tekst haalde 1,5 tot 4,2:1 op de foto's. Nu alles ≥ 4,5:1 (hero laagste
