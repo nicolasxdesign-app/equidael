@@ -843,6 +843,8 @@ contactbeeld) en het contrast van de velden.
 
 - **Footer-credit (16-12-2026):** “Website door Nicolas” naar https://www.nicolas.design/ in plaats van “Website door Vexio”, op vraag van Nicolas. `npm run qa` waarschuwt dat de Vexio-link ontbreekt: dat is bewust.
 
+- **Behandeling, typografie (16-12-2026):** mix van variant A en D (`werk/varianten/`), gekozen door Nicolas. Op gsm: het stapcijfer in de italic van het koplettertype in de tussenkop, “release?” cursief in licht koper, de eerste alinea van elke stap als lead in het koplettertype. Vanaf 1100 px: het cijfer groot (5rem) in een eigen kolom naast de stap, de tekstkolom breder (6fr tegen 5fr), en op lage laptopschermen (≤ 820 px hoog) een compactere kop en tekst zodat alles in het vastgezette scherm past (gemeten op 1440×900, 1280×720, 1100×700). Het voorbehoud is een kader met koperen rand, info-icoon en het label “Goed om te weten” (label 5,1:1, tekst 8,8:1). Het label is nieuwe tekst: Charlotte keurt het nog goed.
+
 ## Open vragen
 
 Voor **Charlotte** (inhoud, zakelijk):

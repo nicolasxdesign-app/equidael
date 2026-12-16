@@ -90,7 +90,7 @@
   var p1Out = function (t) { return 1 - (1 - t) * (1 - t); };
   var p2Out = function (t) { return 1 - Math.pow(1 - t, 3); };
   var p3Out = function (t) { return 1 - Math.pow(1 - t, 4); };
-  var sineIn = function (t) { return 1 - Math.cos(t * Math.PI / 2); };
+  var sineInOut = function (t) { return -(Math.cos(Math.PI * t) - 1) / 2; };
   var smooth = function (cur, target, dt, lag) { return cur + (target - cur) * (1 - Math.exp(-dt / (lag * 0.35))); };
   var vh = window.innerHeight, vw = window.innerWidth;
   window.addEventListener("resize", function () { vh = window.innerHeight; vw = window.innerWidth; });
@@ -153,7 +153,7 @@
     koppen.forEach(function (h) { if (!h.hasAttribute("data-scrub")) o.observe(h); });
   })();
 
-  /* ---------- 4 · voor elk paard: de woorden van kop en zin kleuren één voor één in op de scroll
+  /* ---------- 4 · voor elk paard: de woorden van de zin kleuren één voor één in op de scroll
      (BYQ Stringer Intro Text 2); alles staat vol voor het blok het midden van het scherm voorbij is ---------- */
   (function () {
     var blok = document.querySelector("[data-kleur]");
@@ -162,7 +162,9 @@
     var n = w.length, cur = 0, laatst = -1;
     taken.push(function (dt) {
       var r = blok.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
+      // geen return als het blok boven het scherm is: wie snel voorbij scrolt, laat anders de laatste woorden
+      // half ingekleurd achter (te weinig contrast); daar is p 1 en werkt de lus af tot alles vol staat
+      if (r.top > vh && laatst <= 0) return;
       // begint als de bovenkant op 70 % staat, vol als de onderkant op 55 % van het scherm staat:
       // de kop is dan rond het midden van het scherm ingekleurd, de zin net daarna
       var p = c01((vh * 0.7 - r.top) / Math.max(1, r.height + vh * 0.15));
@@ -277,69 +279,70 @@
     o.observe(tel.closest("h3"));
   })();
 
-  /* ---------- 9 · contact: door de Q van het woordmerk de wei in (BYQ gem Text Mask Zoom, 380vh, scrub 0,9) ---------- */
+  /* ---------- 9 · contact: de koperen lijn tekent de Q van het woordmerk, de Q gaat open als een lens op de wei
+     (eigen code, QA 16-12-2026; geen pin). Loopt op de scroll terwijl de band binnenkomt, klaar als de bovenkant van
+     de band de bovenkant van het scherm raakt. ---------- */
   (function () {
-    var sec = document.querySelector("[data-masker]");
+    var sec = document.querySelector("[data-q]");
     if (!sec) return;
     var podium = sec.querySelector(".masker-podium");
-    var foto = sec.querySelector(".masker-foto");
-    var svg = sec.querySelector(".masker-laag");
-    var mask = svg.querySelector("mask");
-    var mRect = svg.querySelector(".m-rect"), vlak = svg.querySelector(".masker-vlak"), woord = svg.querySelector(".m-woord");
-    var patrijs = sec.querySelector(".masker-patrijs");
-    // the hole of the Q in the wordmark (src/assets/logo/wordmark.svg, 6776 × 991): centre 1299 / 495, inner radius 415
-    var NAT_W = 6776, NAT_H = 991, Q = { x: 1299, y: 495, r: 415 };
+    var laag = sec.querySelector(".q-laag");
+    var ring = laag.querySelector(".q-ring");
+    // de Q in de eenheden van het woordmerk (6776 breed): midden 1299 / 495, ring op straal 450 (binnen 415)
+    var NAT_W = 6776, Q = { x: 1299, y: 495, rBinnen: 415, rRing: 450, half: 35 };
     var L = null, cur = 0;
+    // fases op de voortgang p (0 = de Q komt onderaan in beeld, 1 = band bovenaan)
+    var TEKEN = [0, 0.5], STAART = [0.4, 0.6], WIJK = [0.5, 0.68], OPEN = [0.55, 0.95], RAND = [0.85, 1], BAND = [0.8, 1];
+    var fase = function (p, f) { return c01((p - f[0]) / (f[1] - f[0])); };
 
     function layout() {
-      var w = podium.clientWidth, h = podium.clientHeight;
-      if (!w || !h) return;
-      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
-      [mask, mRect, vlak].forEach(function (el) { el.setAttribute("width", w); el.setAttribute("height", h); });
-      var iw = Math.min(w * 0.9, h * 0.42 * NAT_W / NAT_H), ih = iw * NAT_H / NAT_W, x = (w - iw) / 2, y = (h - ih) / 2, k = iw / NAT_W;
-      woord.setAttribute("x", x); woord.setAttribute("y", y); woord.setAttribute("width", iw); woord.setAttribute("height", ih);
-      var cxU = x + Q.x * k, cyU = y + Q.y * k, a = Q.r * k, b = Q.r * k;
-      var aU = a * 0.78, bU = b * 0.78, dKx = w / 2 * 1.45, dKy = h / 2 * 1.45;
-      var u1 = Math.min(0.5, Math.max(2 * bU * 1.2 / h, 2 * aU * 1.2 / w, 1 / 20));
-      var K = Math.max(6, Math.sqrt(Math.pow(w / 2 / a, 2) + Math.pow(h / 2 / b, 2)) * 1.12);
-      var ox = (K * cxU - w / 2) / (K - 1), oy = (K * cyU - h / 2) / (K - 1);
-      svg.style.transformOrigin = ox + "px " + oy + "px";
-      L = { w: w, h: h, K: K, ox: ox, oy: oy, cxU: cxU, cyU: cyU, aU: aU, bU: bU, u1: u1, dKx: dKx, dKy: dKy };
-      apply(cur * 10.2);
+      var pr = podium.getBoundingClientRect(), lr = laag.getBoundingClientRect();
+      if (!pr.width || !lr.width) return;
+      var k = lr.width / NAT_W;
+      var cx = lr.left - pr.left + Q.x * k, cy = lr.top - pr.top + Q.y * k;
+      var verst = Math.max(Math.hypot(cx, cy), Math.hypot(pr.width - cx, cy), Math.hypot(cx, pr.height - cy), Math.hypot(pr.width - cx, pr.height - cy));
+      L = { k: k, cx: cx, cy: cy, rMax: verst + 2, qY: cy / pr.height, h: pr.height };
+      podium.style.setProperty("--lens-x", cx + "px");
+      podium.style.setProperty("--lens-y", cy + "px");
+      zet(cur);
     }
-    function dive(s) {
-      var K = L.K, f0 = 0.8 * K, f1 = 0.95 * K;
-      svg.style.transform = "scale(" + s + ")";
-      svg.style.opacity = s <= f0 ? 1 : 1 - c01((s - f0) / (f1 - f0));
-      var t = Math.log(s) / Math.log(K);
-      var u = Math.exp((1 - t) * Math.log(L.u1));
-      var cx = L.ox + s * (L.cxU - L.ox), cy = L.oy + s * (L.cyU - L.oy);
-      var ex = Math.min(Math.exp((1 - t) * Math.log(L.aU) + t * Math.log(L.dKx)) / u, L.w / 2);
-      var ey = Math.min(Math.exp((1 - t) * Math.log(L.bU) + t * Math.log(L.dKy)) / u, L.h / 2);
-      patrijs.style.transform = "translate(" + (cx - u * L.w / 2) + "px," + (cy - u * L.h / 2) + "px) scale(" + u + ")";
-      patrijs.style.clipPath = "ellipse(" + ex + "px " + ey + "px at 50% 50%)";
-    }
-    function apply(time) {
+    function zet(p) {
       if (!L) return;
-      dive(Math.pow(L.K, sineIn(c01((time - 0.8) / 6.2))));
-      patrijs.style.opacity = 1 - c01((time - 7.05) / 0.15);
-      foto.style.transform = "scale(" + (1 + 0.06 * c01((time - 7.35) / 2.4)) + ")";
-      var band = p2Out(c01((time - 7.6) / 1.1));
+      podium.style.setProperty("--ring", 1 - sineInOut(fase(p, TEKEN)));
+      podium.style.setProperty("--staart", 1 - p1Out(fase(p, STAART)));
+      podium.style.setProperty("--letters", 1 - fase(p, WIJK));
+      // de lens: eerst vult het oog van de Q zich (tot de binnenstraal), dan groeit ze tot de hele band
+      var o = fase(p, OPEN);
+      var rBinnen = Q.rBinnen * L.k;
+      var r = o < 0.25 ? rBinnen * p1Out(o / 0.25) : rBinnen + (L.rMax - rBinnen) * sineInOut((o - 0.25) / 0.75);
+      podium.style.setProperty("--lens-r", r + "px");
+      // de koperen rand groeit mee rond de lens en verdwijnt op het einde
+      ring.setAttribute("r", Math.max(Q.rRing, r / L.k + Q.half));
+      podium.style.setProperty("--rand", 1 - fase(p, RAND));
+      var band = p2Out(fase(p, BAND));
       podium.style.setProperty("--band", band);
       podium.style.setProperty("--donker", band);
       podium.style.setProperty("--band-zicht", band > 0.02 ? "visible" : "hidden");
     }
+    function voortgang() {
+      // het midden van de Q, als deel van de schermhoogte: start op 0,9 (net in beeld), klaar als de band bovenaan staat
+      var top = sec.getBoundingClientRect().top;
+      var eind = L.qY * L.h, start = 0.9 * vh;
+      return c01((start - (top + eind)) / Math.max(1, start - eind));
+    }
     taken.push(function (dt) {
+      if (!L) return;
       var r = sec.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) return;
-      var p = c01(-r.top / Math.max(1, sec.offsetHeight - vh));
-      cur = smooth(cur, p, dt, 0.9);
-      apply(cur * 10.2);
+      if (r.bottom < -vh || r.top > vh * 1.5) return;
+      var n = smooth(cur, voortgang(), dt, 0.5);
+      if (Math.abs(n - cur) < 1e-4) return;
+      cur = n; zet(cur);
     });
-    // links naar #contact gaan naar het einde van de duik, waar de gegevens staan
-    doelen.contact = function () { return sec.getBoundingClientRect().top + window.scrollY + sec.offsetHeight - vh; };
+    // links naar #contact: de band bovenaan, dan is de Q helemaal open en staan de gegevens er
+    doelen.contact = function () { return sec.getBoundingClientRect().top + window.scrollY; };
     var rz; window.addEventListener("resize", function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); });
     layout();
+    cur = voortgang(); zet(cur); // bij laden midden in of voorbij de band: meteen de juiste stand
   })();
 
   var vorige = performance.now();
