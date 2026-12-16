@@ -7,28 +7,40 @@
    Record every choice and exception in DESIGN.md. */
 
 @theme {
-  /* Colors — role names, not color names. */
-  --color-canvas: #FAFAFA;        /* page background */
-  --color-surface: #F1F1F2;       /* cards, nav, alternating section bands */
-  --color-surface-strong: #E4E4E7; /* hover/pressed state of a surface, inset cards */
-  --color-ink: #3D3D3D;           /* body text, and the dark panel (contact section) */
-  --color-ink-muted: #5F5F66;     /* secondary text — must keep ≥ 4.5:1 on canvas AND surface */
-  --color-accent: #D24141;        /* primary button + one large-text emphasis per section, nothing else; 4.6:1 with on-accent */
-  --color-on-accent: #FFFFFF;     /* text on the accent button */
-  --color-success: #5C6B3E;       /* form success only */
-  --color-error: #A13D3D;         /* form errors only — deliberately not the accent */
+  /* Colors — role names, not color names. Equidael "Ochtendlicht": paper, sage and moss from the meadow and the
+     logo's olive, copper from the logo's EQUI as a thin line and a large-text accent only (DESIGN.md, Huisstijl). */
+  --color-canvas: #F7F6F1;        /* page background: morning paper */
+  --color-surface: #E8ECE4;       /* sage: Over mezelf, form fields, chips */
+  --color-surface-strong: #DDE1D7; /* hairlines on canvas, pressed surface */
+  --color-raised: #FFFFFF;        /* a card that lifts off the canvas */
+  --color-sky: #DFE8EE;           /* the intro text block, the sky over the meadow */
+  --color-sand: #EFE6D8;          /* the band "Voor elk paard" + "Praktisch" */
+  --color-ink: #1C231E;           /* text; also the dark button */
+  --color-ink-muted: #545E56;     /* secondary text: 6.3:1 on canvas, 5.6:1 on surface, 5.5:1 on sand */
+  --color-line-strong: #808A80;   /* field border where a field sits on canvas */
+  --color-brand: #3F4F3C;         /* moss: hover of the dark button */
+  --color-brand-strong: #2F3C2D;  /* deep moss bands: Behandeling, quote, footer (on-brand 10.8:1) */
+  --color-on-brand: #F7F6F1;
+  --color-on-brand-muted: #C8D1C0; /* secondary text on moss: 7.4:1 */
+  --color-accent: #1C231E;        /* primary button (dark, as in the approved design), on-accent 15:1 */
+  --color-on-accent: #F7F6F1;
+  --color-copper: #B57D40;        /* the copper line, dots, borders: decoration only, never text */
+  --color-copper-heading: #8A5A2B; /* copper italic word in a heading on light: 5.4:1 */
+  --color-copper-light: #E0B886;  /* copper on moss and on photos: line, numbers, italic word (7.2:1 on moss) */
+  --color-success: #2F6B3A;       /* form success only */
+  --color-error: #A1301F;         /* form errors only */
 
   /* Typography — one family, hierarchy through size and weight. */
-  --font-sans: "Satoshi", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-sans);
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
 
   --text-caption: 12px;          /* hero pill only — no eyebrows elsewhere */
   --leading-caption: 1.2;
   --tracking-caption: 0.08em;
   --text-body-sm: 14px;          /* captions, microcopy — the floor, never smaller */
   --leading-body-sm: 1.5;
-  --text-body: 16px;             /* body, section sublines */
-  --leading-body: 1.6;
+  --text-body: 17px;             /* body, section sublines */
+  --leading-body: 1.65;
   --text-lead: 20px;             /* intro paragraph under a section heading */
   --leading-lead: 1.5;
   --text-body-lg: 18px;          /* button labels */
@@ -41,26 +53,27 @@
   --leading-heading: 1.4;
   --text-contact-heading: 32px;  /* heading on the dark panel */
   --leading-contact-heading: 1.3;
-  --text-heading-lg: 40px;       /* section heading */
-  --text-heading-lg-mobile: 32px; /* section heading below the sm breakpoint */
-  --leading-heading-lg: 1.15;
-  --tracking-heading-lg: -0.01em;
+  --text-heading-lg: clamp(2rem, 1.4rem + 2.2vw, 3.25rem); /* section heading (h2) */
+  --text-heading-lg-mobile: 2rem; /* section heading below the sm breakpoint */
+  --leading-heading-lg: 1.08;
+  --tracking-heading-lg: -0.015em;
   /* Weight of the section, page and card headings (heading-section, font-heading): follow the client's font. */
-  --font-weight-heading: 500;
+  --font-weight-heading: 400;
   --text-display-sm: 48px;       /* large figures, prices */
   --leading-display-sm: 1.1;
   --tracking-display-sm: -0.01em;
-  --text-display: 72px;          /* hero heading */
-  --leading-display: 1.05;
-  --tracking-display: -0.02em;
+  --text-display: clamp(2.75rem, 1.4rem + 5vw, 6rem); /* hero heading (h1) */
+  --leading-display: 0.98;
+  --tracking-display: -0.025em;
 
   /* Spacing: use Tailwind's stock scale (p-4 = 16px …). Never declare --spacing-N here:
      in Tailwind v4 that silently redefines w-N/p-N/m-N for that N. */
 
   /* Shape */
-  --radius-cards: 16px;
-  --radius-small: 8px;           /* buttons */
-  --radius-inputs: 8px;
+  --radius-cards: 22px;
+  --radius-small: 6px;           /* small corners; buttons are pills (src/design.ts shape) */
+  --radius-inputs: 14px;
+  --radius-media: 14px;          /* photos in the mosaic and the fascia close-ups */
 
   --shadow-float: 0 4px 34px 0 rgb(0 0 0 / 0.08);
 
@@ -75,7 +88,7 @@
 }
 
 :root {
-  --page-max-width: 1200px;
+  --page-max-width: 1216px;
   /* Side margin of the page (the `wrap` utility): 20px on phones, 64px from sm. */
   --gutter: 20px;
 
