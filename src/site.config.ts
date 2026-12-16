@@ -148,7 +148,7 @@ export const site = {
   /** Vexio Forms: the key of this client in vexio-forms/src/sites.ts. Empty = the form opens the visitor's mail program. */
   formId: 'equidael',
   /** Cloudflare Turnstile site key (public) for this domain. Empty = no bot check. */
-  turnstileSiteKey: '',
+  turnstileSiteKey: '0x4AAAAAAGy8_tuZ5xUyn6Qn',
 } as const;
 
 export const formEndpoint = site.formId ? `https://forms.vexio.be/${site.formId}` : '';
