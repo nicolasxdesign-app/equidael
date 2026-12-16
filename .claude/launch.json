@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "astro-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4321, "autoPort": true },
-    { "name": "astro-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 4322, "autoPort": true }
+    { "name": "astro-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 4322, "autoPort": true },
+    { "name": "artboards", "url": "http://127.0.0.1:8765", "port": 8765 }
   ]
 }
