@@ -23,6 +23,8 @@ const server = target.startsWith('/') ? await serveDist() : null;
 const browser = await launchChrome();
 try {
   const page = await browser.newPage();
+  // The site's Content-Security-Policy blocks the <style> this tool adds: bypass it here only (qa.mjs keeps it).
+  await page.setBypassCSP(true);
   await page.setViewport(viewport);
   await page.goto(server ? server.url + target : target, { waitUntil: 'load', timeout: 60_000 });
   await scrollThrough(page, { settle: 300 });
