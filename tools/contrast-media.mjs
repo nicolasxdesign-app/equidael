@@ -230,6 +230,8 @@ try {
     const phone = size.endsWith('m');
     const [width, height] = size.replace('m', '').split('x').map(Number);
     const page = await browser.newPage();
+    // The site's Content-Security-Policy blocks the <style> this tool adds: bypass it here only (qa.mjs keeps it).
+    await page.setBypassCSP(true);
     await page.setViewport({ width, height, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
     for (const path of pages) {
       await page.goto(server.url + path, { waitUntil: 'load', timeout: 60_000 });

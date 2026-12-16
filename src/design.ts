@@ -34,15 +34,19 @@ export interface Interaction {
   shape: ButtonShape;
 }
 
+// Equidael (DESIGN.md, "Knoppen en beweging"): calm and careful, like a 90-minute treatment. The label of a button
+// rolls up letter by letter (closest to the approved prototype, where the text rolled up), text links grow a line from
+// the middle, arrows nudge. Pills in a quiet medium sentence case (docs/smaak.md: no caps by default). Pages fade;
+// the hero plays its rising lines on a direct visit only.
 export const interaction: Interaction = {
-  button: 'basis',
-  link: 'thicken',
+  button: 'stagger',
+  link: 'center',
   arrow: 'nudge',
   page: 'fade',
-  hero: 'still',
-  icons: 'regular',
-  ui: 'sentence',
-  shape: 'plain',
+  hero: 'intro',
+  icons: 'light',
+  ui: 'compact',
+  shape: 'pill',
 };
 
 /** Every option, in the order of the proof sheet, with what it does (npm run motion, the QA report). */

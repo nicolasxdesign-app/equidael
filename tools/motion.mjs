@@ -25,6 +25,8 @@ execFileSync('npx', ['astro', 'build', '--outDir', dist], { stdio: ['ignore', 'i
 const server = await serveDist(dist);
 const browser = await launchChrome();
 const page = await browser.newPage();
+// The site's Content-Security-Policy blocks the <style> this tool adds: bypass it here only (qa.mjs keeps it).
+await page.setBypassCSP(true);
 await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
 await page.goto(`${server.url}/beweging`, { waitUntil: 'load' });
 await sleep(500);

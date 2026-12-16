@@ -2,7 +2,8 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { site } from './src/site.config.ts';
 import { checkSiteConfig } from './src/lib/check-config.ts';
 
@@ -26,6 +27,36 @@ export default defineConfig({
   // Cloudflare Pages instead of redirecting to /privacy/ first.
   build: { format: 'file' },
   trailingSlash: 'never',
+  // Content-Security-Policy (QA 16-12-2026): Astro hashes its own scripts and styles at every build and writes them in a
+  // <meta http-equiv="content-security-policy">. No 'unsafe-inline' for scripts. The is:inline blocks in the <head>
+  // (Base.astro, PageTransitions.astro) Astro does not hash: their hashes are below, and cspCheck() stops the build
+  // when one changed (new hash in the message). style-src-attr 'unsafe-inline': the style="--i: …" attributes of the
+  // entrances and buttons. frame-ancestors cannot go in a meta: X-Frame-Options in public/_headers does that.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self' https://forms.vexio.be",
+        "frame-src https://challenges.cloudflare.com",
+        "form-action 'self' https://forms.vexio.be",
+        "base-uri 'self'",
+        "object-src 'none'",
+      ],
+      scriptDirective: {
+        resources: ["'self'", 'https://challenges.cloudflare.com'],
+        hashes: [
+          'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw=', // Base.astro: html.js
+          'sha256-V9oT23upAEtIuYTSaDkk7jE/71mYq6hmv/WkLcyoLn4=', // PageTransitions.astro (with page/hero from design.ts)
+        ],
+      },
+      styleDirective: {
+        resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }],
+        hashes: ['sha256-BvDSBHtKFWWeH4etWSW1KtNVT2b2OZHLq4QCwYUG7vY='], // PageTransitions.astro: @view-transition
+      },
+    },
+  },
   // Page transitions (CLAUDE.md, "Paginaovergangen"): a link fetches its page as soon as the mouse is on it or it has
   // keyboard focus, so the click shows the next page at once. Phones: Base.astro on touchstart, menu.ts on a tap.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
@@ -42,6 +73,7 @@ export default defineConfig({
   // motion): never in the sitemap.
   // With more languages the sitemap also lists every page's translations (hreflang), as Google recommends.
   integrations: [
+    cspCheck(),
     sitemap({
       filter: (page) => !page.includes('/voorstel') && !page.includes('/beweging'),
       ...(multilingual && {
@@ -50,3 +82,29 @@ export default defineConfig({
     }),
   ],
 });
+
+/** After the build: every inline <script> and <style> in dist/ must have its hash in the page's CSP, or the browser
+ *  blocks it on the live site. Stops the build with the missing hash, to add in security.csp above. */
+function cspCheck() {
+  return {
+    name: 'csp-check',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        const root = dir.pathname;
+        const missing = new Set();
+        const pages = readdirSync(root, { recursive: true }).filter((file) => String(file).endsWith('.html'));
+        for (const file of pages) {
+          const html = readFileSync(root + file, 'utf8');
+          const policy = html.match(/<meta http-equiv="content-security-policy" content="([^"]*)"/i)?.[1];
+          if (!policy) continue; // a redirect stub
+          for (const [, tag, attrs, body] of html.matchAll(/<(script|style)([^>]*)>([\s\S]*?)<\/\1>/g)) {
+            if (/\bsrc=|application\/ld\+json/.test(attrs) || !body) continue;
+            const hash = `sha256-${createHash('sha256').update(body).digest('base64')}`;
+            if (!policy.includes(`'${hash}'`)) missing.add(`${tag} in ${file}: '${hash}'`);
+          }
+        }
+        if (missing.size) throw new Error(`CSP: inline code without a hash in security.csp (astro.config.mjs):\n- ${[...missing].join('\n- ')}`);
+      },
+    },
+  };
+}

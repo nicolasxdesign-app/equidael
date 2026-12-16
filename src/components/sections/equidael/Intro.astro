@@ -1,0 +1,26 @@
+---
+// Intro — the heading word by word, then a text block (sky) next to a photo with parallax. From the approved
+// prototype D+F (werk/ontwerp/proto-mix): the heading word by word with a fade and blur, as every h2 on the page
+// (own code, src/scripts/equidael.js), and a photo with a light parallax after BYQ "Omnera" (omnera parallax).
+// Text: Charlotte's own (docx, and her new wording of the heading, 08-12-2026).
+import { Picture } from 'astro:assets';
+import foto from '../../../assets/foto/bruin-graast-wei.jpg';
+---
+
+<section class="sectie intro" aria-labelledby="intro-titel">
+  <div class="binnen">
+    <span class="chip">Equidael</span>
+    <h2 id="intro-titel">Het paardenlichaam is een complex samenspel van spieren, fascia, botten, gewrichten en andere lichaamsstructuren. <span class="kop-vervolg">Alles staat met elkaar in verbinding en beïnvloedt elkaar voortdurend.</span></h2>
+    <div class="duo">
+      <div class="blok blok-lucht" data-entrance>
+        <p class="blok-zin">Bij Equidael staat het paard als geheel centraal. Met aandacht, kennis en gevoel wordt gekeken naar het lichaam en zijn individuele behoeften.</p>
+        <p class="klein">Myofasciale release therapie voor paarden, met een persoonlijke aanpak en respect voor het unieke karakter van ieder paard.</p>
+      </div>
+      <figure class="blok-foto" data-entrance style="--entrance-delay: 100ms">
+        <div class="parallax" data-parallax>
+          <Picture src={foto} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 900px) 60vw, 100vw" alt="Een bruin paard graast in het hoge gras, met een hoeve en een tweede paard op de achtergrond" />
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>

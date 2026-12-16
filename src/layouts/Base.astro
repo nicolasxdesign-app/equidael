@@ -5,8 +5,6 @@ import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../site.config';
 import { interaction } from '../design';
-import DemoBadge from '../components/DemoBadge.astro';
-import DemoVisit from '../components/DemoVisit.astro';
 import PageTransitions from '../components/PageTransitions.astro';
 import PortaalBewerk from '../components/PortaalBewerk.astro';
 import { alternates, defaultLocale, info, isMultilingual, localeFromPath, localePath, siteFor, t } from '../i18n';
@@ -183,11 +181,8 @@ const versions = isMultilingual && !noindex ? alternates(Astro.url.pathname) : [
   </head>
   <body class:list={[site.demo && demoBadge && 'pb-20']}>
     <slot />
-    {site.demo && demoBadge && <DemoBadge />}
     {/* The Vexio-portaal: texts clickable inside the portal's frame (src/lib/portaal.ts), only with portaal.json. */}
     {portaalAan && <PortaalBewerk />}
-    {/* Demo: a visit through the flyer or the mail (?bron=…) is reported to Vexio, on every page. */}
-    {site.demo && <DemoVisit />}
     <script>
       const observer = new IntersectionObserver(
         (entries) => {

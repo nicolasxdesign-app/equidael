@@ -141,6 +141,8 @@ for (const site of sites) {
   const server = await serveDist(join(site.dir, 'dist'));
   const shots = {};
   let page = await browser.newPage();
+  // The site's Content-Security-Policy blocks the <style> this tool adds: bypass it here only (qa.mjs keeps it).
+  await page.setBypassCSP(true);
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   const hide = '[data-demo-badge]{display:none!important}';
   for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {

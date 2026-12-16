@@ -1,131 +1,60 @@
 ---
-// Footer — name + address + phone + WhatsApp + e-mail · opening hours · legal (privacy, company number) and the
-// credit to Vexio, "Website door Vexio" (ui.madeBy, in the page's language), as on every Vexio site.
-// With more than one location (site.locations) the address moves out of the first column: every location gets
-// its own block with a route link, opening hours follow below them. Columns stack on mobile.
-// Every fact comes from site.config.ts.
-import { directions } from '../lib/directions';
-import { openingHours } from '../lib/hours';
+// Footer — Equidael. Structure adapted from BYQ "Kelvin Footer 4" (kelvin-footer-4), variant 4 of the footer
+// comparison (Nicolas, 08-12-2026): the wordmark small on the left, one sentence large and italic on the right, then
+// contact with the button, the links and the social profiles in columns, and the legal line with the credit to Vexio
+// (ui.madeBy); here the credit is "Website door Nicolas" to nicolas.design (Nicolas, 16-12-2026). Removed from the BYQ original: the newsletter field and the payment icons. No phone: Charlotte answers
+// by e-mail and WhatsApp (DESIGN.md). Every fact from site.config.ts. Styles: src/styles/equidael.css ("FOOTER").
+import Logo from './ui/Logo.astro';
+import Button from './ui/Button.astro';
 import { whatsappHref } from '../lib/phone';
-import { localeFromPath, localePath, pageHref, siteFor, t } from '../i18n';
+import { localeFromPath, pageHref, siteFor, t } from '../i18n';
 
 const locale = localeFromPath(Astro.url.pathname);
 const site = siteFor(locale);
 const ui = t(locale);
-
-const hasLocations = site.locations.length > 0;
-const hours = openingHours(locale);
-
-const focusRing = 'rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
-const underlineLink =
-  'underline decoration-ink/30 decoration-1 underline-offset-4 transition-[text-decoration-color] duration-(--duration-interaction) ease-(--easing-interaction) hover:decoration-ink';
+const year = new Date().getFullYear();
+const social = site.sameAs.map((href) => ({ href, label: /instagram/.test(href) ? 'Instagram' : /facebook/.test(href) ? 'Facebook' : new URL(href).hostname }));
 ---
 
-<footer class="bg-surface py-16 sm:py-20">
-  <div class="px-5 sm:px-16">
-    <div class="mx-auto grid max-w-(--page-max-width) gap-12 md:grid-cols-12 md:gap-8">
-      <div class:list={['flex flex-col items-start gap-4', hasLocations ? 'md:col-span-4' : 'md:col-span-5']}>
-        <a href={localePath('/', locale)} class:list={['mb-2 text-heading-sm leading-heading-sm font-bold', focusRing]}>{site.name}</a>
-        {
-          !hasLocations && (
-            <address class="text-body-sm leading-body-sm not-italic">
-              {site.address.street},<br />
-              {site.address.postalCode} {site.address.city}
-            </address>
-          )
-        }
-        <a href={site.phone.href} class:list={['text-body-lg leading-body-lg', underlineLink, focusRing]}>
-          {site.phone.label}
-        </a>
-        {
-          site.whatsapp && (
-            <a href={whatsappHref(site.whatsapp)} class:list={['text-body-lg leading-body-lg', underlineLink, focusRing]}>
-              {ui.whatsappAction}
-            </a>
-          )
-        }
-        {
-          site.email && (
-            <a href={`mailto:${site.email}`} class:list={['text-body-lg leading-body-lg', underlineLink, focusRing]}>
-              {site.email}
-            </a>
-          )
-        }
-      </div>
-
-      {
-        (hasLocations || hours.length > 0) && (
-          <div class:list={['flex flex-col gap-10', hasLocations ? 'md:col-span-5' : 'md:col-span-4']}>
-            {hasLocations && (
-              <div class="grid gap-8 sm:grid-cols-2">
-                {site.locations.map((location) => (
-                  <div class="flex flex-col items-start gap-3">
-                    <h2 class="ui-label text-ink-muted">{location.name}</h2>
-                    <address class="text-body-sm leading-body-sm not-italic">
-                      {location.contactPerson && (
-                        <>
-                          {location.contactPerson}
-                          <br />
-                        </>
-                      )}
-                      {location.street}
-                      <br />
-                      {location.postalCode} {location.city}
-                    </address>
-                    <div class="flex flex-col items-start">
-                      {location.email && (
-                        <a href={`mailto:${location.email}`} class:list={['inline-flex min-h-11 items-center text-body-sm leading-body-sm', underlineLink, focusRing]}>
-                          {location.email}
-                        </a>
-                      )}
-                      <a
-                        href={directions(location)}
-                        target="_blank"
-                        rel="noopener"
-                        class:list={['inline-flex min-h-11 items-center text-body-sm leading-body-sm', underlineLink, focusRing]}
-                      >
-                        {ui.routeTo} {location.name}
-                      </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {hours.length > 0 && (
-              <div class="flex flex-col gap-4">
-                <h2 class="ui-label text-ink-muted">{ui.openingHours}</h2>
-                <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body-sm leading-body-sm">
-                  {hours.map((row) => (
-                    <div class="col-span-2 grid grid-cols-subgrid" {...row.rowVeld}>
-                      <dt {...row.labelVeld}>{row.label}</dt>
-                      <dd class="font-medium">{row.hours}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
-          </div>
-        )
-      }
-
-      <div class="flex flex-col gap-4 md:col-span-3">
-        <h2 class="ui-label text-ink-muted">{ui.legal}</h2>
-        <a href={pageHref('/privacy', locale)} class:list={['inline-flex min-h-11 items-center self-start text-body-sm leading-body-sm font-medium', underlineLink, focusRing]}>
-          {ui.privacy}
-        </a>
-        {
-          (site.legalName || site.companyNumber) && (
-            <p class="text-body-sm leading-body-sm text-ink-muted">
-              {site.legalName}
-              {site.legalName && site.companyNumber && <br />}
-              {site.companyNumber && `${ui.companyNumber} ${site.companyNumber}`}
-            </p>
-          )
-        }
-        <a href="https://www.vexio.be" target="_blank" rel="noopener" class:list={['inline-flex min-h-11 items-center self-start text-body-sm leading-body-sm text-ink-muted', underlineLink, focusRing]}>
-          {ui.madeBy}
-        </a>
-      </div>
+<footer class="voet">
+  <div class="binnen voet-boven">
+    <Logo file="wordmark" class="voet-woord" label={site.name} />
+    <p class="voet-zin">Myofasciale release therapie voor paarden, door {site.owner}.</p>
+  </div>
+  <div class="binnen voet-midden">
+    <div class="voet-contact">
+      <ul>
+        {site.email && <li><a href={`mailto:${site.email}`}><span class="link-motion">{site.email}</span></a></li>}
+        {site.whatsapp && <li><a href={whatsappHref(site.whatsapp)}><span class="link-motion">WhatsApp</span></a></li>}
+        <li>{site.address.street}, {site.address.postalCode}&nbsp;{site.address.city}</li>
+      </ul>
+      <Button href={site.cta.href} tone="dark" block={false}>{site.cta.label}</Button>
+    </div>
+    <div>
+      <p class="label">Navigatie</p>
+      <ul>
+        {site.nav.map((link) => <li><a href={link.href}><span class="link-motion">{link.label}</span></a></li>)}
+        <li><a href="/#contact"><span class="link-motion">Contact</span></a></li>
+      </ul>
+    </div>
+    {
+      social.length > 0 && (
+        <div>
+          <p class="label">Volg</p>
+          <ul>
+            {social.map((item) => <li><a href={item.href}><span class="link-motion">{item.label}</span></a></li>)}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+  <div class="voet-onder">
+    <div class="binnen">
+      <span>© {year} {site.legalName || site.name}{site.companyNumber && ` · ${site.companyNumber}`}</span>
+      <ul>
+        <li><a href={pageHref('/privacy', locale)}><span class="link-motion">{ui.privacy}</span></a></li>
+        <li><a href="https://www.nicolas.design/"><span class="link-motion">Website door Nicolas</span></a></li>
+      </ul>
     </div>
   </div>
 </footer>

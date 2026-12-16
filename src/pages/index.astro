@@ -1,39 +1,46 @@
 ---
-// Home page. The hero below is a plain placeholder so a fresh copy builds and shows something:
-// replace it with the client's sections, built from BYQ components (see CLAUDE.md, "Secties bouwen").
-// Keep <Notice /> at the top of the new hero: a closure or holiday is the first thing a visitor should see.
+// Home page of Equidael: the one-pager of the approved prototype (werk/ontwerp/proto-mix, akkoord Nicolas
+// 16-12-2026), in the order of F: hero, intro, behandeling, voor elk paard, praktisch, visie, citaat, over mezelf,
+// the contact band through the Q, the form. Sections in src/components/sections/equidael/, styles in
+// src/styles/equidael.css, motion in src/scripts/equidael.js. <Notice /> sits under the hero heading block.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
-import Practical from '../components/sections/Practical.astro';
-import Faq from '../components/sections/Faq.astro';
+import Notice from '../components/Notice.astro';
+import Hero from '../components/sections/equidael/Hero.astro';
+import Intro from '../components/sections/equidael/Intro.astro';
+import Behandeling from '../components/sections/equidael/Behandeling.astro';
+import ElkPaard from '../components/sections/equidael/ElkPaard.astro';
+import Praktisch from '../components/sections/equidael/Praktisch.astro';
+import Visie from '../components/sections/equidael/Visie.astro';
+import Citaat from '../components/sections/equidael/Citaat.astro';
+import Over from '../components/sections/equidael/Over.astro';
+import ContactBand from '../components/sections/equidael/ContactBand.astro';
 import Contact from '../components/sections/Contact.astro';
 import Footer from '../components/Footer.astro';
-import Notice from '../components/Notice.astro';
-import { localeFromPath, siteFor } from '../i18n';
-
-// In a second language this page is copied to src/pages/fr/index.astro (see CLAUDE.md "Meertalig"); the facts
-// follow the language through siteFor().
-const site = siteFor(localeFromPath(Astro.url.pathname));
+import '../styles/equidael.css';
 ---
 
-<Base title={site.name} description={site.description}>
-  <Nav />
-  <main>
-    <section class="bg-canvas pt-32 pb-16 sm:pt-50 sm:pb-30">
-      <div class="px-5 sm:px-16">
-        <div class="mx-auto flex max-w-(--page-max-width) flex-col items-start gap-6" data-entrance>
-          <Notice />
-          <h1 class="max-w-225 text-balance text-[44px] leading-display tracking-(--tracking-display) font-bold sm:text-display">
-            {site.name}
-          </h1>
-          <p class="max-w-170 text-[20px] leading-heading sm:text-heading">{site.description}</p>
-        </div>
-      </div>
-    </section>
-    {/* Example sections with `todo`s, demo only until the business tells us the real content (see the sections). */}
-    {site.demo && <Practical />}
-    {site.demo && <Faq />}
-    <Contact />
-  </main>
-  <Footer />
+<Base
+  title="Equidael · Myofasciale release voor paarden, Bellegem"
+  description="Myofasciale release therapie voor paarden, aan huis in hun vertrouwde omgeving. Charlotte Vanlerberghe (Equidael, Bellegem) bekijkt je paard als één geheel."
+>
+  <div class="pagina">
+    <Nav />
+    <main id="top">
+      <Hero />
+      <div class="binnen"><Notice /></div>
+      <Intro />
+      <Behandeling />
+      <ElkPaard />
+      <Praktisch />
+      <Visie />
+      <Citaat />
+      <Over />
+      <ContactBand />
+      <Contact />
+    </main>
+    <Footer />
+  </div>
 </Base>
+
+<script src="../scripts/equidael.js"></script>

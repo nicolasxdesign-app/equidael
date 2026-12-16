@@ -43,9 +43,13 @@ const moving = motion !== 'basis';
 const cell = hasCell(shape);
 // The icon in the round cell of pill-icon: the button's own colour, on a disc in the colour of the label.
 const cellColour = `--btn-cell-fg: var(${variant === 'primary' ? '--color-accent' : dark ? '--color-ink' : '--color-canvas'})`;
+// Equidael: the primary button is dark ink and fills with moss on hover; on a photo or a moss band it is a full
+// paper-coloured pill (docs/smaak.md: a button on a photo is a full, high-contrast surface) that fills with white.
 const motionColours =
   variant === 'primary'
-    ? '--btn-fill: var(--color-ink); --btn-fg-hover: var(--color-canvas); --btn-line: var(--color-ink)'
+    ? dark
+      ? '--btn-fill: var(--color-raised); --btn-fg-hover: var(--color-ink); --btn-line: var(--color-canvas)'
+      : '--btn-fill: var(--color-brand); --btn-fg-hover: var(--color-on-brand); --btn-line: var(--color-ink)'
     : dark
       ? '--btn-fill: var(--color-canvas); --btn-fg-hover: var(--color-ink); --btn-border: 1px; --btn-line: var(--color-canvas)'
       : '--btn-fill: var(--color-ink); --btn-fg-hover: var(--color-canvas); --btn-border: 1px; --btn-line: var(--color-ink)';
@@ -72,7 +76,9 @@ const words = plain.split(/\s+/).filter(Boolean).map((word) => [...word].map((le
   class:list={[
     // w-max: as wide as the label on one line, also to the layout around it (a column sized by its content);
     // max-w-full: never wider than its container, where the label wraps. Full width on phones: min-w-full.
-    'btn-shape ui-button inline-flex min-h-12 w-max max-w-full rounded-(--ui-radius) active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2',
+    // Focus (docs/smaak.md, 28-11-2026): a 2px line on the button itself, inside its edge, in a colour that
+    // contrasts with the fill: light copper on the dark button, dark copper on the paper one.
+    'btn-shape ui-button inline-flex min-h-12 w-max max-w-full rounded-(--ui-radius) active:scale-[0.98] focus-visible:outline-2 focus-visible:-outline-offset-5',
     // The label in the middle; with a cell, the label on the left and the cell on the right (global.css).
     shape === 'pill-icon'
       ? 'items-center justify-between gap-4 pr-1.5 pl-6 text-left'
@@ -82,7 +88,7 @@ const words = plain.split(/\s+/).filter(Boolean).map((word) => [...word].map((le
     moving
       ? [
           'btn-motion',
-          variant === 'primary' ? 'bg-accent text-on-accent' : dark ? 'border border-canvas/40 text-canvas hover:border-canvas' : 'border border-ink/20 text-ink hover:border-ink',
+          variant === 'primary' ? (dark ? 'bg-canvas text-ink' : 'bg-accent text-on-accent') : dark ? 'border border-canvas/40 text-canvas hover:border-canvas' : 'border border-ink/20 text-ink hover:border-ink',
         ]
       : [
           'transition-[background-color,border-color,scale] duration-(--duration-interaction) ease-(--easing-interaction) motion-reduce:transition-none',
@@ -92,7 +98,7 @@ const words = plain.split(/\s+/).filter(Boolean).map((word) => [...word].map((le
               ? 'border border-canvas/40 text-canvas hover:border-canvas/70 hover:bg-canvas/10'
               : 'border border-ink/20 text-ink hover:border-ink/40 hover:bg-surface',
         ],
-    dark ? 'focus-visible:outline-canvas' : 'focus-visible:outline-ink',
+    variant === 'primary' ? (dark ? 'focus-visible:outline-copper-heading' : 'focus-visible:outline-copper-light') : dark ? 'focus-visible:outline-canvas' : 'focus-visible:outline-ink',
     block && 'max-sm:min-w-full',
     className,
   ]}

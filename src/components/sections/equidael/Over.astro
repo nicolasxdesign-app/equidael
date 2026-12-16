@@ -1,0 +1,27 @@
+---
+// Over mezelf — photo left (sticky on desktop), text right with a name, three paragraphs and a quote. Structure from
+// the approved prototype D+F; the photo opens from the middle, after the wipe of BYQ "Nextwell Image & Gallery 1".
+// Text: docx (Over mezelf). Open: confirm that Charlotte is the rider in the photo (DESIGN.md, open vragen).
+import { Picture } from 'astro:assets';
+import foto from '../../../assets/foto/charlotte-schimmel.jpg';
+import { site } from '../../../site.config';
+---
+
+<section class="sectie over" id="over" aria-labelledby="over-titel">
+  <div class="binnen over-rij">
+    <div class="over-links">
+      <figure class="over-foto" data-wis data-richting="midden" data-no-entrance>
+        <Picture src={foto} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 900px) 45vw, 100vw" alt={`${site.owner} lacht, te paard op haar schimmel in de overdekte piste`} />
+      </figure>
+    </div>
+    <div class="over-tekst">
+      <span class="chip">Over mezelf</span>
+      <h2 id="over-titel">Een passie voor paarden, met oog voor het volledige plaatje</h2>
+      <h3>Mijn naam is {site.owner}</h3>
+      <p>Mijn interesse in gezondheid en het welzijn van paarden heeft me doorheen de jaren meegenomen in tal van opleidingen en verdiepingen.</p>
+      <p>Van paardenvoeding en biomechanica tot revalidatie en myofasciale therapie: telkens opnieuw ben ik op zoek gegaan naar meer inzicht in het paardenlichaam en de manier waarop verschillende systemen met elkaar samenwerken. Deze brede achtergrond vormt de basis van mijn werkwijze.</p>
+      <p>Met aandacht, respect en gevoel voor het paard wil ik bijdragen aan zijn lichaamsbewustzijn en bewegingscomfort.</p>
+      <blockquote data-entrance style="--entrance-delay: 100ms">Bij Equidael kijk ik verder dan één spier, één beweging of één klacht. Elk paard is uniek en verdient een benadering waarbij het volledige lichaam en het individuele paard centraal staan.</blockquote>
+    </div>
+  </div>
+</section>

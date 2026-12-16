@@ -55,34 +55,36 @@ export const site = {
   demoUrl: '' as string,
 
   /** Business name as customers know it. */
-  name: 'Naam van de zaak', // TODO
+  name: 'Equidael',
   /** Shorter name for the nav, where space is tight on phones, e.g. 'Bakkerij Vos' for 'Bakkerij Vos & Zonen'.
    *  Empty = `name`. Not needed once the nav shows the client's logo. */
   shortName: '' as string,
   /** Legal entity + company number, shown in the footer and the privacy policy. Empty = not shown. */
-  legalName: '' as string, // TODO: juridische naam, bv. 'Naam van de zaak bv'
-  companyNumber: '' as string, // TODO: ondernemingsnummer, bv. 'BE 0123.456.789'
+  legalName: '' as string, // Open: juridische naam en ondernemingsnummer (vraag aan Charlotte)
+  companyNumber: '' as string,
   /** Live address with https and without a trailing slash, e.g. 'https://www.voorbeeld.be'. */
-  url: 'https://www.voorbeeld.be', // TODO
+  url: 'https://www.equidael.be',
   /** Until go-live: the *.pages.dev address, e.g. 'https://<project>.pages.dev', while `url` still serves the old
    *  site. Link previews (og:url, og:image) point here, so a shared link shows its picture in WhatsApp and Facebook,
    *  as a demo does with demoUrl. Canonical, robots.txt, the sitemap and structured data keep `url`.
    *  Empty = `url` everywhere: empty it at go-live, once the domain points to this site. */
-  previewUrl: '' as string,
+  previewUrl: 'https://equidael.pages.dev' as string,
   /** One or two sentences: what the business does and where. Used for Google and link previews. */
-  description: 'Korte omschrijving van de zaak en waar ze actief is.', // TODO
+  description: 'Myofasciale release therapie voor paarden, aan huis, door Charlotte Vanlerberghe uit Bellegem. Met kennis, gevoel en aandacht voor beweging.',
   /** schema.org type: 'Restaurant', 'Dentist', 'HomeAndConstructionBusiness', 'Store', … or 'LocalBusiness'. */
   schemaType: 'LocalBusiness',
+  /** Shown under the name in the footer and the contact card. */
+  owner: 'Charlotte Vanlerberghe',
 
   // For Google and AI assistants (structured data, /llms.txt): the facts that make the business one recognisable
   // entity. Fill in what can be checked, leave the rest empty; empty values are left out. See CLAUDE.md "SEO en GEO".
   /** The business's own profiles elsewhere: Google Business Profile (share link), Facebook, Instagram, LinkedIn … */
-  sameAs: [] as string[], // TODO
+  sameAs: ['https://www.instagram.com/equidael/', 'https://www.facebook.com/Equidael-100381668679878'] as string[],
   /** Municipalities it works in (not only where it is), e.g. ['Kortrijk', 'Harelbeke', 'Kuurne']. A province or
    *  region: { name: 'West-Vlaanderen', type: 'AdministrativeArea' } (see Area above). */
-  areaServed: [] as Area[], // TODO
+  areaServed: [] as Area[], // Open: werkgebied (vraag 2 aan Charlotte)
   /** Coordinates of the main address, e.g. { lat: 50.8279, lng: 3.2649 } (right-click the address in Google Maps). */
-  geo: null as { lat: number; lng: number } | null, // TODO
+  geo: null as { lat: number; lng: number } | null, // Open: enkel als het adres een bezoekadres is (vraag 1)
   /** Price indication, e.g. '€€' or 'vanaf €45'. Empty = taken from the price list (src/content/prijzen.yaml) when it
    *  has prices, else left out. false = never, not even from the list (when the list mixes very different things,
    *  such as snacks and whole cuts of meat, and a range would say nothing). */
@@ -97,12 +99,14 @@ export const site = {
    *  allowed: it reads a page to answer a question and links to it. Demo mode shuts out every AI crawler. */
   aiTraining: true as boolean,
   /** What the business offers, one entry per service; `url` = its page, if it has one. */
-  services: [] as { name: string; description?: string; url?: string }[], // TODO
+  services: [
+    { name: 'Myofasciale release therapie voor paarden', description: 'Manuele behandeling van het fasciaal systeem, aan huis, in de vertrouwde omgeving van het paard (gemiddeld 90 minuten).' },
+  ] as { name: string; description?: string; url?: string }[],
 
   address: {
-    street: 'Straat 1', // TODO
-    postalCode: '8500', // TODO
-    city: 'Kortrijk', // TODO
+    street: 'Doornikserijksweg 195', // Open: nog te bevestigen door Charlotte (vraag 1)
+    postalCode: '8510',
+    city: 'Bellegem',
   },
   /** Only for a business with more than one location: list them all here, the main one first. Footer, contact
    *  section and structured data (as departments) then show every location. Empty = only `address` above. */
@@ -110,32 +114,31 @@ export const site = {
   /** Written as on their site or card; the tel: link and the non-breaking spaces follow. A number that is not
    *  Belgian and has no +: phone('…', 'tel:+31…'). No number on the site: phone(''); structured data and llms.txt
    *  then leave it out, but the footer, contact section and privacy policy still show it, so adapt those. */
-  phone: phone('056 00 00 00'), // TODO
+  phone: phone(''), // Bewust geen telefoon op de site (Charlotte, 08-12-2026): WhatsApp in de plaats
   /** Empty when the business shows no e-mail address: footer, contact, privacy policy and structured data then
    *  leave it out. A form without formId needs it (the form then opens the mail program). */
-  email: 'info@voorbeeld.be' as string, // TODO
+  email: 'charlotte@equidael.be' as string,
   /** WhatsApp, if the business answers there: the number as they write it. Footer, phone menu and contact section
    *  then show a WhatsApp link, and the privacy policy mentions WhatsApp. Empty = no WhatsApp. */
-  whatsapp: '' as string,
+  whatsapp: '0468 12 68 15' as string, // Open: bevestigen dat dit het WhatsApp-nummer is
   /** Online booking (Setmore, Calendly, Salonized …). `url` = the page of their agenda: the CTA goes there (give it a
    *  label like 'Maak een afspraak'), the contact section links to it, and structured data gets a ReserveAction.
    *  `provider` = the name of the service, for the privacy policy. Empty url = no online booking. */
   booking: { url: '' as string, provider: '' as string },
 
   /** Leave empty for businesses without fixed opening hours. */
-  openingHours: [
-    { label: 'Maandag tot vrijdag', hours: '9:00 – 18:00', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
-    { label: 'Zaterdag en zondag', hours: 'Gesloten', days: [] },
-  ] as OpeningHours[],
+  openingHours: [] as OpeningHours[],
 
   /** Anchor links on the home page, or page paths. Keep it short: four at most. */
   nav: [
-    { label: 'Contact', href: '/#contact' },
+    { label: 'Behandeling', href: '/#behandeling' },
+    { label: 'Visie', href: '/#visie' },
+    { label: 'Over mezelf', href: '/#over' },
   ],
   /** The one primary button in the nav (with booking.url filled in, it goes to the booking page). `shortLabel`
    *  replaces the label on phones so the name keeps its room,
    *  e.g. label 'Bel 056 00 00 00', shortLabel 'Bel ons'. Empty = `label` everywhere. */
-  cta: { label: 'Contacteer ons', shortLabel: '' as string, href: '/#contact' },
+  cta: { label: 'Contacteer me', shortLabel: '' as string, href: '/#contact' },
 
   /** How visitors reach the business. 'form' = contact form (Vexio Forms) next to phone and e-mail.
    *  'phone' = no form: the contact section shows a call button and the locations instead, and the privacy policy
@@ -143,9 +146,9 @@ export const site = {
   contact: 'form' as 'form' | 'phone',
 
   /** Vexio Forms: the key of this client in vexio-forms/src/sites.ts. Empty = the form opens the visitor's mail program. */
-  formId: '',
+  formId: 'equidael',
   /** Cloudflare Turnstile site key (public) for this domain. Empty = no bot check. */
-  turnstileSiteKey: '',
+  turnstileSiteKey: '0x4AAAAAAGy8_tuZ5xUyn6Qn',
 } as const;
 
 export const formEndpoint = site.formId ? `https://forms.vexio.be/${site.formId}` : '';
