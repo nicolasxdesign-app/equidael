@@ -17,8 +17,10 @@
     var start = window.scrollY, d = y - start, t0 = performance.now();
     // korter en meteen vertrekken (Nicolas, 16-12-2026: "duurt lang"): was 0,7 tot 1,6 s met een trage start (cubic
     // in-out), en door scroll-behavior: smooth in global.css liep elke stap nog eens zelf na: tot 3 s in de praktijk
-    var duur = Math.min(1000, Math.max(450, Math.abs(d) / 8));
-    var eio = function (t) { return 1 - Math.pow(1 - t, 4); }; // quart out: vertrekt meteen, landt zacht
+    // 18-12-2026 (Nicolas: "te rap, zoals een flits"): quart out legde het grootste stuk in de eerste 100 ms af.
+    // Nu 0,8 tot 1,3 s met sine in-out: vertrekt zacht maar meteen, glijdt gelijkmatig en landt zacht.
+    var duur = Math.min(1300, Math.max(800, Math.abs(d) / 5));
+    var eio = function (t) { return -(Math.cos(Math.PI * t) - 1) / 2; }; // sine in-out
     function stop() { cancelAnimationFrame(actieveTween); actieveTween = null; window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); }
     window.addEventListener("wheel", stop, { passive: true }); window.addEventListener("touchstart", stop, { passive: true });
     (function stap(nu) {
