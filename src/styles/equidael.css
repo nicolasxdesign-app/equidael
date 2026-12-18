@@ -238,7 +238,8 @@ a { color: inherit; }
 .form-links { display: grid; gap: 1.5rem; align-content: space-between; }
 .form-links h2 { font-size: clamp(2.2rem, 1.3rem + 3vw, 4rem); line-height: 1.04; max-width: 14ch; }
 .form-persoon { display: flex; gap: 1.25rem; align-items: center; }
-.form-persoon img { width: 6.5rem; height: 6.5rem; object-fit: cover; object-position: 50% 45%; border-radius: var(--radius-media); flex: none; }
+.form-merk { display: block; width: 6.5rem; flex: none; }
+.form-merk svg { display: block; width: 100%; height: auto; }
 .form-persoon p { margin: 0; }
 .form-naam { font-family: var(--font-display); font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: 1.1; margin-bottom: 0.3rem !important; }
 .form-persoon a { color: var(--color-ink); }

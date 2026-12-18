@@ -7,8 +7,7 @@
 // Vexio Forms (site.formId) with Turnstile when site.turnstileSiteKey is set; without a formId the form opens the
 // visitor's mail program, addressed to site.email. Messages in Charlotte's "je" (DESIGN.md, "Uitzonderingen").
 // Fields: sage surfaces without a border (Nicolas, 08-12-2026); the labels above them and the focus line carry them.
-import { Image } from 'astro:assets';
-import foto from '../../assets/foto/charlotte-portret.jpg'; // IMG_5162, cropped to her face (Nicolas, 16-12-2026)
+import markSvg from '../../assets/logo/mark.svg?raw'; // the horse mark instead of a portrait (Nicolas, 18-12-2026)
 import { formEndpoint, site } from '../../site.config';
 
 const endpoint = formEndpoint;
@@ -40,7 +39,7 @@ const fields = [
       <span class="chip">Contact</span>
       <h2 id="form-titel">Vertel kort over je paard en wat je opvalt.</h2>
       <div class="form-persoon" data-entrance>
-        <Image src={foto} width={208} height={208} alt="" />
+        <span class="form-merk" aria-hidden="true" set:html={markSvg} />
         <div>
           <p class="form-naam">{site.owner}</p>
           <p class="label">{site.name}</p>
