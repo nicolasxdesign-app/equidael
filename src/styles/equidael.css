@@ -384,7 +384,7 @@ a { color: inherit; }
 .voet-contact { grid-column: 1 / -1; display: grid; gap: 1.5rem; justify-items: start; }
 .voet-contact ul { font-size: 1.125rem; }
 @media (min-width: 900px) {
-  .voet-boven { grid-template-columns: 1fr auto; }
+  .voet-boven { grid-template-columns: 1fr auto; align-items: last baseline; }
   .voet-zin { text-align: right; }
   .voet-midden { grid-template-columns: minmax(0, 6fr) repeat(2, minmax(0, 2fr)); }
   .voet-contact { grid-column: auto; }
